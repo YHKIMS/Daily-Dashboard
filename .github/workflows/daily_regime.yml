@@ -26,18 +26,13 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run regime script
-        run: |
-          mkdir -p output
-          python -u regime_v3.py > output/latest_regime.txt
-          ls -lh output/latest_regime.txt
-          test -s output/latest_regime.txt
-          cat output/latest_regime.txt
+        run: python -u regime_v3.py
 
       - name: Commit output if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/latest_regime.txt
+          git add -f output/latest_regime.txt
           if ! git diff --staged --quiet; then
             git commit -m "chore: update daily regime output ($(date -u +'%Y-%m-%d'))"
             git push
