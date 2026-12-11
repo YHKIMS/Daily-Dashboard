@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>레짐 축별 상대변화</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#1b2233;--muted:#6b7385;--grid:#e3e6ec;--axis:#9aa1b0;
+--c0:#8e5ea2;--c1:#4f81bd;--c2:#1f2a44;--c3:#e8a33d;--c4:#2f9e8a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--fg:#e8eaf0;--muted:#98a0b3;--grid:#2a2f3b;--axis:#5b6275;--c0:#b48ac8;--c1:#6fa0e0;--c2:#7f9ae0;--c3:#f0b24f;--c4:#4fc4ad}}
+:root[data-theme="dark"]{--bg:#14171f;--fg:#e8eaf0;--muted:#98a0b3;--grid:#2a2f3b;--axis:#5b6275;--c0:#b48ac8;--c1:#6fa0e0;--c2:#7f9ae0;--c3:#f0b24f;--c4:#4fc4ad}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 36px}
+h1{font-size:1.2rem;font-weight:700;text-align:center;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--grid);border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:.82rem;cursor:pointer}
+.chip i{width:10px;height:10px;border:2px solid currentColor;border-radius:2px}
+.chip[aria-pressed="true"]{color:var(--fg);border-color:var(--axis)}
+.chip[aria-pressed="true"] i{background:currentColor}
+.wrap{position:relative;display:grid;grid-template-columns:78px 1fr;column-gap:8px}
+.lab{display:flex;align-items:center;justify-content:flex-end;font-size:.85rem;font-weight:500}
+.plot{position:relative}
+.bar{position:absolute;height:14px}
+.v{position:absolute;font-size:.75rem;line-height:14px;white-space:nowrap}
+.lines{position:absolute;left:86px;right:0;top:0;bottom:22px;pointer-events:none}
+.lines span{position:absolute;top:0;bottom:0;border-left:1px solid var(--grid)}
+.lines span.z{border-left-color:var(--axis)}
+.ticks{grid-column:2;position:relative;height:22px;font-size:.75rem;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.note{margin-top:18px;font-size:.78rem;color:var(--muted);line-height:1.6}
+.sub{font-size:1rem;font-weight:700;margin:28px 0 4px}
+.sub small{font-weight:400;color:var(--muted);font-size:.78rem;margin-left:6px}
+.tw{overflow-x:auto}
+.rt{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt th,.rt td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--grid)}
+.rt th:first-child,.rt td:first-child{text-align:left;font-weight:500}
+.rt th{color:var(--muted);font-weight:500}
+.rt td.cl{font-size:.74rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>레짐 축별 상대변화 (앞 자산 − 뒤 자산)</h1>
+<div class="chips" id="chips"></div>
+<div id="app" aria-label="레짐 축별 상대변화 막대 차트"></div>
+<h2 class="sub">금리·달러 보조 패널 <small id="rasof"></small></h2>
+<div class="tw" id="rates"></div>
+<h2 class="sub">신용 스프레드 <small id="casof"></small></h2>
+<div class="tw" id="credit"></div>
+<ul class="note" id="src" style="padding-left:18px"></ul>
+</main>
+<script>
+/* ===== 매주 이 블록만 수정하세요 ===== */
+const ASOF = "2026-12-09";
+const PERIODS = ["연초 대비", "6개월", "3개월", "1주", "어제"];
+const BASES = ["2025-12-31", "2026-05-29", "2026-08-31", "2026-12-02", "2026-12-08"];
+const ROWS = [
+  ["금/은 ratio", 34.3, 36.8, 22.8, -0.1, -1.7],
+  ["EDV−SHY", -7.0, -5.8, -0.8, 2.4, 1.4],
+  ["SOXX−IGV", 39.3, -28.1, -12.5, -4.8, 4.9],
+  ["SPY−RSP", -7.7, -8.7, -5.0, -1.3, -0.2],
+  ["IWM−SPY", 4.4, -2.0, -1.8, 0.3, 0.7],
+  ["XLY−XLP", -19.9, -13.7, -7.4, -3.5, 0.2],
+  ["HYG−LQD", 0.6, 0.3, -1.9, -0.7, -0.2],
+  ["XLF−XLU", 0.2, 10.5, -6.1, 0.0, -0.3],
+  ["EEM−SPY", 1.6, -9.8, -6.5, 0.3, 0.9],
+  ["XLI−XLV", -10.1, -25.6, -11.5, -1.3, 1.8]
+];
+
+const RATES_ASOF = "2026-12-08";
+const RATE_LEVELS = [["2년", 4.83], ["10년", 5.01], ["30년", 5.38], ["10년 실질", 2.88], ["10년 BE", 2.13], ["2s10s(bp)", 18], ["10s30s(bp)", 37]];
+const RATE_ROWS = [ // 기간별 변화(bp), 어제 열은 금리 자체의 직전 거래일 대비
+  ["2년", 136, 85, 49, -3, 4],
+  ["10년", 83, 56, 26, -6, 0],
+  ["30년", 54, 39, 13, -4, 1],
+  ["10년 실질", 95, 81, 44, -3, -1],
+  ["10년 BE", -12, -25, -18, -3, 1],
+  ["2s10s(bp)", -53, -29, -23, -3, -4],
+  ["10s30s(bp)", -29, -17, -13, 2, 1]
+];
+const CURVE_CLASS = {"2s10s": ["베어 플래트닝", "베어 플래트닝", "베어 플래트닝", "불 플래트닝", "베어 플래트닝"], "10s30s": ["베어 플래트닝", "베어 플래트닝", "베어 플래트닝", "평행 하락", "보합"]};
+const DOLLAR = [6.5, 5.8, 5.3, -0.1, 0.0]; // 달러지수(DXY) 기간별 변화(%)
+
+const CREDIT_ASOF = "2026-12-08";
+const CREDIT_LEVELS = [["HY OAS", 3.60], ["IG OAS", 0.95], ["HY−IG(bp)", 265]];
+const CREDIT_ROWS = [ // 기간별 변화(bp), 스프레드 확대(+) = 위험회피
+  ["HY OAS", 79, 88, 97, 12, -3],
+  ["IG OAS", 16, 22, 15, 1, -1],
+  ["HY−IG(bp)", 63, 66, 82, 11, -2]
+];
+const CREDIT_CLASS = ["전반적 확대", "전반적 확대", "전반적 확대", "HY 특이 확대", "보합"];
+/* ==================================== */
+let SEL = [2, 3, 4]; // 처음 표시할 기간(0부터): 3개월, 1주, 어제
+const chips = document.getElementById("chips"), app = document.getElementById("app");
+const fmt = v => v.toFixed(1);
+
+function render() {
+  const vals = ROWS.flatMap(r => SEL.map(i => Math.abs(r[i + 1])));
+  const max = Math.max(10, Math.ceil(Math.max(...vals) * 1.1 / 10) * 10);
+  const step = max > 40 ? 20 : 10;
+  const pct = v => ((v + max) / (2 * max)) * 100;
+  const H = SEL.length * 18 + 10;
+  let h = '<div class="wrap"><div class="lines">';
+  for (let t = -max; t <= max; t += step) h += `<span class="${t === 0 ? "z" : ""}" style="left:${pct(t)}%"></span>`;
+  h += "</div>";
+  ROWS.forEach(r => {
+    let bars = "";
+    SEL.forEach((i, k) => {
+      const v = r[i + 1], top = 5 + k * 18;
+      const l = v >= 0 ? pct(0) : pct(v), w = Math.abs(pct(v) - pct(0));
+      const pos = v >= 0 ? `left:calc(${pct(v)}% + 4px)` : `right:calc(${100 - pct(v)}% + 4px)`;
+      bars += `<div class="bar" style="top:${top}px;left:${l}%;width:${w}%;background:var(--c${i})"></div><div class="v" style="top:${top}px;${pos}">${fmt(v)}</div>`;
+    });
+    h += `<div class="lab" style="height:${H}px">${r[0]}</div><div class="plot" style="height:${H}px">${bars}</div>`;
+  });
+  h += '<div></div><div class="ticks">';
+  for (let t = -max; t <= max; t += step) h += `<span style="left:${pct(t)}%">${t}</span>`;
+  app.innerHTML = h + "</div></div>";
+  chips.querySelectorAll(".chip").forEach((b, i) => b.setAttribute("aria-pressed", SEL.includes(i)));
+}
+
+PERIODS.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.style.color = `var(--c${i})`;
+  b.innerHTML = `<i></i><span style="color:inherit">${p}(%p)</span>`;
+  b.onclick = () => {
+    if (SEL.includes(i)) { if (SEL.length > 1) SEL = SEL.filter(x => x !== i); }
+    else SEL = [...SEL, i].sort((a, c) => a - c);
+    render();
+  };
+  chips.appendChild(b);
+});
+render();
+
+(function () {
+  const fb = v => (v == null ? "–" : v > 0 ? "+" + v : String(v).replace("-", "−"));
+  const lv = Object.fromEntries(RATE_LEVELS);
+  const fl = (k, v) => (k.includes("bp") ? v + "bp" : v.toFixed(2) + "%");
+  let t = "<table class='rt'><thead><tr><th>금리(변화 bp)</th><th>현재</th>" + PERIODS.map(p => "<th>" + p + "</th>").join("") + "</tr></thead><tbody>";
+  RATE_ROWS.forEach(([n, ...v]) => { t += "<tr><td>" + n.replace("(bp)", "") + "</td><td>" + fl(n, lv[n]) + "</td>" + v.map(x => "<td>" + fb(x) + "</td>").join("") + "</tr>"; });
+  Object.entries(CURVE_CLASS).forEach(([k, arr]) => { t += "<tr><td>" + k + " 이동</td><td></td>" + arr.map(x => "<td class='cl'>" + x + "</td>").join("") + "</tr>"; });
+  t += "<tr><td>달러지수(%)</td><td></td>" + DOLLAR.map(x => "<td>" + fb(x) + "%</td>").join("") + "</tr></tbody></table>";
+  document.getElementById("rates").innerHTML = t;
+  document.getElementById("rasof").textContent = "기준 " + RATES_ASOF + " (FRED)" + (RATES_ASOF !== ASOF ? " · 주가 기준일과 다름, 아래 기간 열은 당시 실행 기준일을 따름" : "");
+})();
+
+(function () {
+  const fb = v => (v == null ? "–" : v > 0 ? "+" + v : String(v).replace("-", "−"));
+  const lv = Object.fromEntries(CREDIT_LEVELS);
+  const fl = (k, v) => (k.includes("bp") ? v + "bp" : v.toFixed(2) + "%");
+  let t = "<table class='rt'><thead><tr><th>스프레드(변화 bp)</th><th>현재</th>" + PERIODS.map(p => "<th>" + p + "</th>").join("") + "</tr></thead><tbody>";
+  CREDIT_ROWS.forEach(([n, ...v]) => { t += "<tr><td>" + n.replace("(bp)", "") + "</td><td>" + fl(n, lv[n]) + "</td>" + v.map(x => "<td>" + fb(x) + "</td>").join("") + "</tr>"; });
+  t += "<tr><td>확대 성격</td><td></td>" + CREDIT_CLASS.map(x => "<td class='cl'>" + x + "</td>").join("") + "</tr></tbody></table>";
+  document.getElementById("credit").innerHTML = t;
+  document.getElementById("casof").textContent = "기준 " + CREDIT_ASOF + " (FRED) · 확대(+) = 위험회피" + (CREDIT_ASOF !== ASOF ? " · 주가 기준일과 다름" : "");
+})();
+
+const SRC = [
+  `기준일 ${ASOF} 종가. 기간별 비교 기준일: ` + PERIODS.map((p, i) => `${p} ${BASES[i]}`).join(", ") + ". '어제'는 최신 거래일 종가를 직전 거래일 종가와 비교한 값입니다.",
+  "가격 출처: Yahoo Finance(yfinance) 일별 종가, 배당을 제외한 가격수익률 기준. 금·은은 선물(GC=F, SI=F)입니다.",
+  "상대변화 = (앞 자산 수익률) − (뒤 자산 수익률), 단위 %p. 금/은 ratio는 금·은 가격비율의 변화율(%)입니다.",
+  "위 버튼으로 표시할 기간을 켜고 끌 수 있으며, 축 범위는 표시된 값에 맞춰 자동 조정됩니다.",
+  "3·6개월 기준일은 (최신일 − N개월)에 가장 가까운 월말 종가로 고정합니다. 금리 기간별 변화도 같은 기준일을 씁니다.",
+  "금리: FRED 일별 시장금리(DGS2·DGS10·DGS30·DFII10). BE = 10년 명목 − 10년 실질. 곡선 분류는 기울기 변화 3bp 미만이면 평행으로 봅니다. 금리 최신일이 주가보다 늦을 수 있어, 금리의 ‘어제’ 열은 금리 자체의 직전 거래일 대비이며, 나머지 열은 주가와 같은 기준일을 씁니다.",
+  "신용: FRED ICE BofA OAS(HY BAMLH0A0HYM2, IG BAMLC0A0CM). 스프레드 확대(+)가 위험회피이며 HYG−LQD와 부호가 반대입니다. HYG−LQD는 병행 검증 후 제거할 예정입니다."
+];
+document.getElementById("src").innerHTML = SRC.map(s => `<li>${s}</li>`).join("");
+</script>
+</body>
+</html>
