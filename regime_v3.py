@@ -8,7 +8,10 @@ v2 대비 변경점
 
 사용법(Colab): 이 파일 내용을 셀에 붙여넣고 실행 → 출력 전체를 채팅에 붙여주세요.
 """
+import io
 import json
+import os
+from contextlib import redirect_stdout
 import pandas as pd
 
 # 종가(가격수익률) 기준이면 False, 배당 포함 총수익률이면 True
@@ -195,6 +198,3 @@ def compute_credit(oas, last_date, cutoffs):
     changes = {k: [] for k in now}
     cls = []
     for label, c in cutoffs:
-        if label == "어제":
-            c = r.index[-2]  # OAS 자체의 직전 관측일 (FRED가 하루 늦어도 정확)
-        b
