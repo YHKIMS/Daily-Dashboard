@@ -28,8 +28,10 @@ jobs:
       - name: Run regime script
         run: |
           mkdir -p output
-          python -u regime_v3.py | tee output/latest_regime.txt
+          python -u regime_v3.py > output/latest_regime.txt
+          ls -lh output/latest_regime.txt
           test -s output/latest_regime.txt
+          cat output/latest_regime.txt
 
       - name: Commit output if changed
         run: |
