@@ -5,12 +5,11 @@ v2 대비 변경점
 2) 금리 보조 패널 추가: 2년·10년·30년, 10년 실질금리, 10년 BE, 2s10s, 10s30s,
    곡선 변화 자동 분류(베어/불 스티프닝/플래트닝), 달러지수 변화
 3) 신용 스프레드 패널 추가: HY OAS, IG OAS, HY−IG (기간별 bp 변화, 확대(+) = 위험회피)
-
-사용법(Colab): 이 파일 내용을 셀에 붙여넣고 실행 → 출력 전체를 채팅에 붙여주세요.
 """
 import io
 import json
 import os
+import re
 from contextlib import redirect_stdout
 import pandas as pd
 
@@ -144,7 +143,7 @@ def compute_rates(rates, last_date, cutoffs):
     cls = {"2s10s": [], "10s30s": []}
     for label, c in cutoffs:
         if label == "어제":
-            c = r.index[-2]  # 금리 자체의 직전 거래일 (FRED가 하루 늦어도 1일 변화가 0으로 나오지 않게)
+            c = r.index[-2]
         b_row = row_at(r, c)
         before = rate_levels(b_row)
         for k in keys:
@@ -163,12 +162,11 @@ def load_oas():
     df = pd.read_csv(url, index_col=0, parse_dates=True)
     df = df.apply(pd.to_numeric, errors="coerce")
     df = df.rename(columns={v: k for k, v in OAS_IDS.items()})
-    df = df[df.index.dayofweek < 5]  # 월말 주말 관측 제외
+    df = df[df.index.dayofweek < 5]
     return df.ffill().dropna()
 
 
 def classify_credit(d_hy, d_ig, thr):
-    """HY·IG 스프레드 변화(bp)로 확대의 성격을 분류 (확대 = 위험회피)"""
     ig_thr = max(1, round(thr * IG_THRESHOLD_RATIO))
     hy_up, hy_dn = d_hy >= thr, d_hy <= -thr
     ig_up, ig_dn = d_ig >= ig_thr, d_ig <= -ig_thr
@@ -199,7 +197,7 @@ def compute_credit(oas, last_date, cutoffs):
     cls = []
     for label, c in cutoffs:
         if label == "어제":
-            c = r.index[-2]  # OAS 자체의 직전 관측일 (FRED가 하루 늦어도 정확)
+            c = r.index[-2]
         b_row = row_at(r, c)
         before = credit_levels(b_row)
         for k in now:
@@ -217,6 +215,82 @@ def js(x):
     return json.dumps(x, ensure_ascii=False)
 
 
+def build_js_block(px, cutoffs, periods, base_dates, rows):
+    last_date = px.index[-1]
+    lines = [
+        f'const ASOF = "{last_date:%Y-%m-%d}";',
+        f"const PERIODS = {js(periods)};",
+        f"const BASES = {js(base_dates)};",
+        "const ROWS = [",
+    ]
+    for i, (n, vals) in enumerate(rows):
+        lines.append(f'  ["{n}", ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(rows) - 1 else ""))
+    lines.append("];")
+
+    try:
+        rates = load_rates()
+        rates_date, now, changes, cls = compute_rates(rates, last_date, cutoffs)
+        lines.append(f'\nconst RATES_ASOF = "{rates_date:%Y-%m-%d}";')
+        lines.append("const RATE_LEVELS = [")
+        for i, (k, v) in enumerate(now.items()):
+            val = round(v) if "bp" in k else round(v, 2)
+            lines.append(f'  [{js(k)}, {val}]' + ("," if i < len(now) - 1 else ""))
+        lines.append("];")
+        lines.append("const RATE_ROWS = [  // 기간별 변화(bp), 어제 열은 금리 자체의 직전 거래일 대비")
+        for i, (k, vals) in enumerate(changes.items()):
+            lines.append(f'  [{js(k)}, ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(changes) - 1 else ""))
+        lines.append("];")
+        lines.append(f"const CURVE_CLASS = {js(cls)};")
+    except Exception as e:
+        lines.append(f"\n// 금리 데이터를 불러오지 못했습니다: {e}")
+
+    try:
+        oas = load_oas()
+        credit_date, now_c, changes_c, cls_c = compute_credit(oas, last_date, cutoffs)
+        lines.append(f'\nconst CREDIT_ASOF = "{credit_date:%Y-%m-%d}";')
+        lines.append("const CREDIT_LEVELS = [")
+        for i, (k, v) in enumerate(now_c.items()):
+            val = round(v) if "bp" in k else round(v, 2)
+            lines.append(f'  [{js(k)}, {val}]' + ("," if i < len(now_c) - 1 else ""))
+        lines.append("];")
+        lines.append("const CREDIT_ROWS = [  // 기간별 변화(bp), 스프레드 확대(+) = 위험회피")
+        for i, (k, vals) in enumerate(changes_c.items()):
+            lines.append(f'  [{js(k)}, ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(changes_c) - 1 else ""))
+        lines.append("];")
+        lines.append(f"const CREDIT_CLASS = {js(cls_c)};")
+    except Exception as e:
+        lines.append(f"\n// 신용 스프레드를 불러오지 못했습니다: {e}")
+
+    try:
+        dxy = load_dollar(px.index)
+        dollar = [round((dxy.iloc[-1] / dxy.loc[:c].iloc[-1] - 1) * 100, 1) for _, c in cutoffs]
+        lines.append(f"const DOLLAR = {js(dollar)};  // 달러지수(DXY) 기간별 변화(%)")
+    except Exception as e:
+        lines.append(f"// 달러지수를 불러오지 못했습니다: {e}")
+
+    return "\n".join(lines)
+
+
+def update_index_html(js_block):
+    if not os.path.exists("index.html"):
+        return
+    with open("index.html", "r", encoding="utf-8") as f:
+        html = f.read()
+    pattern = re.compile(
+        r"/\* ===== 매주 이 블록만 수정하세요 ===== \*/.*?/\* ==================================== \*/",
+        re.DOTALL,
+    )
+    replacement = (
+        "/* ===== 매주 이 블록만 수정하세요 ===== */\n"
+        + js_block
+        + "\n/* ==================================== */"
+    )
+    new_html, count = pattern.subn(replacement, html, count=1)
+    if count > 0:
+        with open("index.html", "w", encoding="utf-8") as f:
+            f.write(new_html)
+
+
 def main():
     px = load_prices()
     last_date = px.index[-1]
@@ -225,62 +299,10 @@ def main():
     base_dates = [row_at(px, c).name.strftime("%Y-%m-%d") for _, c in cutoffs]
     rows = compute_rows(px, cutoffs)
 
-    print(f'const ASOF = "{last_date:%Y-%m-%d}";')
-    print(f"const PERIODS = {js(periods)};")
-    print(f"const BASES = {js(base_dates)};")
-    print("const ROWS = [")
-    for i, (n, vals) in enumerate(rows):
-        print(f'  ["{n}", ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(rows) - 1 else ""))
-    print("];")
+    js_block = build_js_block(px, cutoffs, periods, base_dates, rows)
+    update_index_html(js_block)
 
-    # --- 금리 패널 ---
-    try:
-        rates = load_rates()
-        rates_date, now, changes, cls = compute_rates(rates, last_date, cutoffs)
-        print(f'\nconst RATES_ASOF = "{rates_date:%Y-%m-%d}";')
-        print("const RATE_LEVELS = [")
-        for i, (k, v) in enumerate(now.items()):
-            val = round(v) if "bp" in k else round(v, 2)
-            print(f'  [{js(k)}, {val}]' + ("," if i < len(now) - 1 else ""))
-        print("];")
-        print("const RATE_ROWS = [  // 기간별 변화(bp)")
-        for i, (k, vals) in enumerate(changes.items()):
-            print(f'  [{js(k)}, ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(changes) - 1 else ""))
-        print("];")
-        print(f"const CURVE_CLASS = {js(cls)};")
-        if rates_date != last_date:
-            print(f"// 참고: 금리 데이터 최신일({rates_date:%Y-%m-%d})이 주가 최신일과 다릅니다.")
-    except Exception as e:  # 금리 실패해도 레짐 결과는 유지
-        print(f"\n// 금리 데이터를 불러오지 못했습니다: {e}")
-
-    # --- 신용 스프레드 ---
-    try:
-        oas = load_oas()
-        credit_date, now_c, changes_c, cls_c = compute_credit(oas, last_date, cutoffs)
-        print(f'\nconst CREDIT_ASOF = "{credit_date:%Y-%m-%d}";')
-        print("const CREDIT_LEVELS = [")
-        for i, (k, v) in enumerate(now_c.items()):
-            val = round(v) if "bp" in k else round(v, 2)
-            print(f'  [{js(k)}, {val}]' + ("," if i < len(now_c) - 1 else ""))
-        print("];")
-        print("const CREDIT_ROWS = [  // 기간별 변화(bp), 스프레드 확대(+) = 위험회피")
-        for i, (k, vals) in enumerate(changes_c.items()):
-            print(f'  [{js(k)}, ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(changes_c) - 1 else ""))
-        print("];")
-        print(f"const CREDIT_CLASS = {js(cls_c)};")
-        if credit_date != last_date:
-            print(f"// 참고: 신용 스프레드 최신일({credit_date:%Y-%m-%d})이 주가 최신일과 다릅니다.")
-    except Exception as e:  # 신용 실패해도 나머지 결과는 유지
-        print(f"\n// 신용 스프레드를 불러오지 못했습니다: {e}")
-
-    # --- 달러지수 ---
-    try:
-        dxy = load_dollar(px.index)
-        dollar = [round((dxy.iloc[-1] / dxy.loc[:c].iloc[-1] - 1) * 100, 1) for _, c in cutoffs]
-        print(f"const DOLLAR = {js(dollar)};  // 달러지수(DXY) 기간별 변화(%)")
-    except Exception as e:
-        print(f"// 달러지수를 불러오지 못했습니다: {e}")
-
+    print(js_block)
     print("\n--- 근거 (기준 날짜) ---")
     print(f"최신 거래일: {last_date:%Y-%m-%d}")
     for p, d in zip(periods, base_dates):
