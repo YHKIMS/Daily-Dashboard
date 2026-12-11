@@ -6,6 +6,10 @@ on:
     - cron: "0 23 * * 2-6"
   workflow_dispatch:
 
+concurrency:
+  group: daily-regime
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -35,5 +39,6 @@ jobs:
           git add -f output/latest_regime.txt index.html
           if ! git diff --staged --quiet; then
             git commit -m "chore: update daily regime output ($(date -u +'%Y-%m-%d'))"
+            git pull --rebase origin main
             git push
           fi
