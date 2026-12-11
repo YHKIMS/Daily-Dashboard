@@ -198,3 +198,104 @@ def compute_credit(oas, last_date, cutoffs):
     changes = {k: [] for k in now}
     cls = []
     for label, c in cutoffs:
+        if label == "어제":
+            c = r.index[-2]  # OAS 자체의 직전 관측일 (FRED가 하루 늦어도 정확)
+        b_row = row_at(r, c)
+        before = credit_levels(b_row)
+        for k in now:
+            diff = now[k] - before[k]
+            changes[k].append(int(round(diff if "bp" in k else diff * 100)))
+        d_hy = (last_row["HY OAS"] - b_row["HY OAS"]) * 100
+        d_ig = (last_row["IG OAS"] - b_row["IG OAS"]) * 100
+        thr = CREDIT_THRESHOLD_BP.get(label, CREDIT_DEFAULT_THRESHOLD_BP)
+        cls.append(classify_credit(d_hy, d_ig, thr))
+    return credit_date, now, changes, cls
+
+
+# ---------- 출력 ----------
+def js(x):
+    return json.dumps(x, ensure_ascii=False)
+
+
+def main():
+    px = load_prices()
+    last_date = px.index[-1]
+    cutoffs = period_cutoffs(px)
+    periods = [p for p, _ in cutoffs]
+    base_dates = [row_at(px, c).name.strftime("%Y-%m-%d") for _, c in cutoffs]
+    rows = compute_rows(px, cutoffs)
+
+    print(f'const ASOF = "{last_date:%Y-%m-%d}";')
+    print(f"const PERIODS = {js(periods)};")
+    print(f"const BASES = {js(base_dates)};")
+    print("const ROWS = [")
+    for i, (n, vals) in enumerate(rows):
+        print(f'  ["{n}", ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(rows) - 1 else ""))
+    print("];")
+
+    # --- 금리 패널 ---
+    try:
+        rates = load_rates()
+        rates_date, now, changes, cls = compute_rates(rates, last_date, cutoffs)
+        print(f'\nconst RATES_ASOF = "{rates_date:%Y-%m-%d}";')
+        print("const RATE_LEVELS = [")
+        for i, (k, v) in enumerate(now.items()):
+            val = round(v) if "bp" in k else round(v, 2)
+            print(f'  [{js(k)}, {val}]' + ("," if i < len(now) - 1 else ""))
+        print("];")
+        print("const RATE_ROWS = [  // 기간별 변화(bp)")
+        for i, (k, vals) in enumerate(changes.items()):
+            print(f'  [{js(k)}, ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(changes) - 1 else ""))
+        print("];")
+        print(f"const CURVE_CLASS = {js(cls)};")
+        if rates_date != last_date:
+            print(f"// 참고: 금리 데이터 최신일({rates_date:%Y-%m-%d})이 주가 최신일과 다릅니다.")
+    except Exception as e:  # 금리 실패해도 레짐 결과는 유지
+        print(f"\n// 금리 데이터를 불러오지 못했습니다: {e}")
+
+    # --- 신용 스프레드 ---
+    try:
+        oas = load_oas()
+        credit_date, now_c, changes_c, cls_c = compute_credit(oas, last_date, cutoffs)
+        print(f'\nconst CREDIT_ASOF = "{credit_date:%Y-%m-%d}";')
+        print("const CREDIT_LEVELS = [")
+        for i, (k, v) in enumerate(now_c.items()):
+            val = round(v) if "bp" in k else round(v, 2)
+            print(f'  [{js(k)}, {val}]' + ("," if i < len(now_c) - 1 else ""))
+        print("];")
+        print("const CREDIT_ROWS = [  // 기간별 변화(bp), 스프레드 확대(+) = 위험회피")
+        for i, (k, vals) in enumerate(changes_c.items()):
+            print(f'  [{js(k)}, ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(changes_c) - 1 else ""))
+        print("];")
+        print(f"const CREDIT_CLASS = {js(cls_c)};")
+        if credit_date != last_date:
+            print(f"// 참고: 신용 스프레드 최신일({credit_date:%Y-%m-%d})이 주가 최신일과 다릅니다.")
+    except Exception as e:  # 신용 실패해도 나머지 결과는 유지
+        print(f"\n// 신용 스프레드를 불러오지 못했습니다: {e}")
+
+    # --- 달러지수 ---
+    try:
+        dxy = load_dollar(px.index)
+        dollar = [round((dxy.iloc[-1] / dxy.loc[:c].iloc[-1] - 1) * 100, 1) for _, c in cutoffs]
+        print(f"const DOLLAR = {js(dollar)};  // 달러지수(DXY) 기간별 변화(%)")
+    except Exception as e:
+        print(f"// 달러지수를 불러오지 못했습니다: {e}")
+
+    print("\n--- 근거 (기준 날짜) ---")
+    print(f"최신 거래일: {last_date:%Y-%m-%d}")
+    for p, d in zip(periods, base_dates):
+        print(f"{p} 기준일: {d}")
+    print("3·6개월 기준: (최신일 − N개월)에 가장 가까운 월말 종가")
+    print("출처: Yahoo Finance(yfinance), 배당 " + ("포함" if USE_TOTAL_RETURN else "제외") + " 종가 / 금리·신용: FRED")
+    print("신용 분류 임계값(HY, bp): 어제 5 / 1주 10 / 그 외 25, IG는 HY의 40%, 확대(+) = 위험회피")
+
+
+if __name__ == "__main__":
+    os.makedirs("output", exist_ok=True)
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        main()
+    text = buf.getvalue()
+    with open("output/latest_regime.txt", "w", encoding="utf-8") as f:
+        f.write(text)
+    print(text)
