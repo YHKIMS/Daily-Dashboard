@@ -277,7 +277,7 @@ def build_js_block(px, cutoffs, periods, base_dates, rows):
 
     try:
         rates = load_rates()
-        rates_date, now, changes, cls = compute_rates(rates, last_date, cutoffs)
+        rates_date, now, changes, cls = compute_rates(rates, rates.index[-1], cutoffs)
         lines.append(f'\nconst RATES_ASOF = "{rates_date:%Y-%m-%d}";')
         lines.append("const RATE_LEVELS = [")
         for i, (k, v) in enumerate(now.items()):
