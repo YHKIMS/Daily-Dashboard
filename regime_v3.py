@@ -80,11 +80,11 @@ def load_treasury_latest():
         return rows
     
     nominal = fetch(
-        "https://home.treasury.gov/sites/default/files/interest-rates/yield.xml",
+        "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=" + pd.Timestamp.today().strftime("%Y%m"),
         {"NEW_DATE", "BC_2YEAR", "BC_10YEAR", "BC_30YEAR"},
     )
     real = fetch(
-        "https://home.treasury.gov/sites/default/files/interest-rates/realyield.xml",
+        "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_real_yield_curve&field_tdr_date_value_month=" + pd.Timestamp.today().strftime("%Y%m"),
         {"NEW_DATE", "TC_10YEAR"},
     )
     data = {}
