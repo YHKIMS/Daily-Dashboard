@@ -58,13 +58,61 @@ def load_dollar(index):
     return s.reindex(index, method="ffill")
 
 
+def load_treasury_latest():
+    """미 재무부 일별 금리(당일 발표분). FRED보다 하루 빠르다."""
+    import urllib.request
+    import xml.etree.ElementTree as ET
+    
+    def fetch(url, fields):
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+        rows = {}
+        for entry in root.iter():
+            if not entry.tag.endswith("entry"):
+                continue
+            vals = {}
+            for el in entry.iter():
+                tag = el.tag.rsplit("}", 1)[-1]
+                if tag in fields and el.text:
+                    vals[tag] = el.text.strip()
+            if "NEW_DATE" in vals:
+                rows[pd.Timestamp(vals.pop("NEW_DATE"))] = vals
+        return rows
+    
+        nominal = fetch(
+            "https://home.treasury.gov/sites/default/files/interest-rates/yield.xml",
+            {"NEW_DATE", "BC_2YEAR", "BC_10YEAR", "BC_30YEAR"},
+        )
+        real = fetch(
+            "https://home.treasury.gov/sites/default/files/interest-rates/realyield.xml",
+            {"NEW_DATE", "TC_10YEAR"},
+        )
+        data = {}
+        for date, v in nominal.items():
+            if date in real and "TC_10YEAR" in real[date]:
+            data[date] = {
+                "2년": float(v["BC_2YEAR"]),
+                "10년": float(v["BC_10YEAR"]),
+                "30년": float(v["BC_30YEAR"]),
+                "10년 실질": float(real[date]["TC_10YEAR"]),
+            }
+    return pd.DataFrame.from_dict(data, orient="index").sort_index()
+    
+    
 def load_rates():
     ids = list(RATE_IDS.values())
     url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + ",".join(ids) + "&cosd=2024-12-01"
     df = pd.read_csv(url, index_col=0, parse_dates=True)
     df = df.apply(pd.to_numeric, errors="coerce")
     df = df.rename(columns={v: k for k, v in RATE_IDS.items()})
-    return df.ffill().dropna()
+    df = df.ffill().dropna()
+    try:
+        latest = load_treasury_latest()
+        df = pd.concat([df, latest]).sort_index()
+        df = df[~df.index.duplicated(keep="last")]
+    except Exception:
+        pass
+    return df
 
 
 # ---------- 기준일 ----------
