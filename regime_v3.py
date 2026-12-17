@@ -90,12 +90,12 @@ def load_treasury_latest():
     data = {}
     for date, v in nominal.items():
         if date in real and "TC_10YEAR" in real[date]:
-        data[date] = {
-            "2년": float(v["BC_2YEAR"]),
-            "10년": float(v["BC_10YEAR"]),
-            "30년": float(v["BC_30YEAR"]),
-            "10년 실질": float(real[date]["TC_10YEAR"]),
-        }
+            data[date] = {
+                "2년": float(v["BC_2YEAR"]),
+                "10년": float(v["BC_10YEAR"]),
+                "30년": float(v["BC_30YEAR"]),
+                "10년 실질": float(real[date]["TC_10YEAR"]),
+            }
     return pd.DataFrame.from_dict(data, orient="index").sort_index()
     
     
