@@ -2,8 +2,8 @@ name: Daily Regime Calculation
 
 on:
   schedule:
-    # 화~토 23:00 UTC = 한국 시간 화~토 오전 08:00
-    - cron: "0 23 * * 1-5"
+    # 월~금 22:37 UTC = 한국 시간 화~토 오전 07:37
+    - cron: "37 22 * * 1-5"
   workflow_dispatch:
 
 concurrency:
