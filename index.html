@@ -67,7 +67,7 @@ const ROWS = [
   ["XLY−XLP", -16.7, -7.6, -3.2, 3.0, 1.4],
   ["HYG−LQD", 0.7, 0.5, -2.5, 0.7, 0.4],
   ["XLF−XLU", -1.0, 7.0, -6.7, -0.4, 0.2],
-  ["EEM−SPY", nan, nan, nan, nan, nan],
+  ["EEM−SPY", null, null, null, null, null],
   ["XLI−XLV", -9.4, -23.7, -7.6, 1.8, 1.4]
 ];
 
@@ -108,10 +108,10 @@ const DOLLAR = [7.9, 4.8, 4.5, 0.3, -0.6];  // 달러지수(DXY) 기간별 변�
 /* ==================================== */
 let SEL = [2, 3, 4]; // 처음 표시할 기간(0부터): 3개월, 1주, 어제
 const chips = document.getElementById("chips"), app = document.getElementById("app");
-const fmt = v => v.toFixed(1);
+const fmt = v => (v == null ? "–" : v.toFixed(1));
 
 function render() {
-  const vals = ROWS.flatMap(r => SEL.map(i => Math.abs(r[i + 1])));
+  const vals = ROWS.flatMap(r => SEL.map(i => r[i + 1]).filter(v => v != null).map(v => Math.abs(v)));
   const max = Math.max(10, Math.ceil(Math.max(...vals) * 1.1 / 10) * 10);
   const step = max > 40 ? 20 : 10;
   const pct = v => ((v + max) / (2 * max)) * 100;
@@ -123,6 +123,7 @@ function render() {
     let bars = "";
     SEL.forEach((i, k) => {
       const v = r[i + 1], top = 5 + k * 18;
+      if (v == null) return;
       const l = v >= 0 ? pct(0) : pct(v), w = Math.abs(pct(v) - pct(0));
       const pos = v >= 0 ? `left:calc(${pct(v)}% + 4px)` : `right:calc(${100 - pct(v)}% + 4px)`;
       bars += `<div class="bar" style="top:${top}px;left:${l}%;width:${w}%;background:var(--c${i})"></div><div class="v" style="top:${top}px;${pos}">${fmt(v)}</div>`;
