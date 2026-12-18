@@ -263,6 +263,10 @@ def js(x):
     return json.dumps(x, ensure_ascii=False)
 
 
+def num(v):
+       return "null" if v != v else str(v)
+   
+
 def build_js_block(px, cutoffs, periods, base_dates, rows):
     last_date = px.index[-1]
     lines = [
@@ -272,7 +276,7 @@ def build_js_block(px, cutoffs, periods, base_dates, rows):
         "const ROWS = [",
     ]
     for i, (n, vals) in enumerate(rows):
-        lines.append(f'  ["{n}", ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(rows) - 1 else ""))
+        lines.append(f'  ["{n}", ' + ", ".join(num(v) for v in vals) + "]" + ("," if i < len(rows) - 1 else ""))
     lines.append("];")
 
     try:
@@ -286,7 +290,7 @@ def build_js_block(px, cutoffs, periods, base_dates, rows):
         lines.append("];")
         lines.append("const RATE_ROWS = [  // 기간별 변화(bp), 어제 열은 금리 자체의 직전 거래일 대비")
         for i, (k, vals) in enumerate(changes.items()):
-            lines.append(f'  [{js(k)}, ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(changes) - 1 else ""))
+            lines.append(f'  [{js(k)}, ' + ", ".join(num(v) for v in vals) + "]" + ("," if i < len(changes) - 1 else ""))
         lines.append("];")
         lines.append(f"const CURVE_CLASS = {js(cls)};")
     except Exception as e:
@@ -303,7 +307,7 @@ def build_js_block(px, cutoffs, periods, base_dates, rows):
         lines.append("];")
         lines.append("const CREDIT_ROWS = [  // 기간별 변화(bp), 스프레드 확대(+) = 위험회피")
         for i, (k, vals) in enumerate(changes_c.items()):
-            lines.append(f'  [{js(k)}, ' + ", ".join(str(v) for v in vals) + "]" + ("," if i < len(changes_c) - 1 else ""))
+            lines.append(f'  [{js(k)}, ' + ", ".join(num(v) for v in vals) + "]" + ("," if i < len(changes_c) - 1 else ""))
         lines.append("];")
         lines.append(f"const CREDIT_CLASS = {js(cls_c)};")
     except Exception as e:
