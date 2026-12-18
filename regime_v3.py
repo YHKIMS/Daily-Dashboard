@@ -50,8 +50,8 @@ def load_prices():
     # 야후가 일부 티커를 빠뜨리거나 최신일을 늦게 주는 경우가 있어 개별 재시도
     for _ in range(3):
         last = raw.index.max()
-        missing = [t for t in tickers if t not in raw or raw[t].dropna().empty or raw[t].last_valid_index() < last]
-        if not missing:
+        missing = [t for t in tickers if t not in raw or raw[t].dropna().empty or raw[t].last_valid_index() < last or t == "SPY"]
+        if not [t for t in missing if t != "SPY"] and _ > 0:
             break
         time.sleep(5)
         for t in missing:
