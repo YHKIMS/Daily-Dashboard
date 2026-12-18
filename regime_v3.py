@@ -43,9 +43,26 @@ IG_THRESHOLD_RATIO = 0.4  # IG는 변동폭이 작아 HY 임계값의 40%를 사
 
 # ---------- 데이터 로딩 ----------
 def load_prices():
+    import time
     import yfinance as yf
     tickers = sorted({t for _, a, b, _ in PAIRS for t in (a, b)})
     raw = yf.download(tickers, period="2y", auto_adjust=USE_TOTAL_RETURN, progress=False)["Close"]
+    # 야후가 일부 티커를 빠뜨리거나 최신일을 늦게 주는 경우가 있어 개별 재시도
+    for _ in range(3):
+        last = raw.index.max()
+        missing = [t for t in tickers if t not in raw or raw[t].dropna().empty or raw[t].last_valid_index() < last]
+        if not missing:
+            break
+        time.sleep(5)
+        for t in missing:
+            try:
+                s = yf.download(t, period="2y", auto_adjust=USE_TOTAL_RETURN, progress=False)["Close"]
+                if isinstance(s, pd.DataFrame):
+                    s = s.iloc[:, 0]
+                raw[t] = s.reindex(raw.index.union(s.index)).sort_index()
+                raw = raw.sort_index()
+            except Exception:
+                pass
     # 미국 증시가 열린 날(SPY 종가가 있는 날)만 사용 (일요일 선물 행 제거)
     return raw.loc[raw["SPY"].notna()].ffill()
 
