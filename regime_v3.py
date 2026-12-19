@@ -284,6 +284,22 @@ def num(v):
        return "null" if v != v else str(v)
    
 
+def previous_consts(names):
+    """조회 실패 시 기존 index.html에 있던 패널 상수를 그대로 재사용한다."""
+    try:
+        html = open("index.html", encoding="utf-8").read()
+    except OSError:
+        return []
+    out = []
+    for name in names:
+        m = re.search(rf"^const {name} = .*?;\s*$", html, re.MULTILINE | re.DOTALL)
+        m2 = re.search(rf"^const {name} = \[.*?^\];", html, re.MULTILINE | re.DOTALL)
+        cand = [x for x in (m, m2) if x]
+        if cand:
+            out.append(min(cand, key=lambda x: x.start()).group(0).strip())
+    return out
+
+
 def build_js_block(px, cutoffs, periods, base_dates, rows):
     last_date = px.index[-1]
     lines = [
@@ -311,7 +327,9 @@ def build_js_block(px, cutoffs, periods, base_dates, rows):
         lines.append("];")
         lines.append(f"const CURVE_CLASS = {js(cls)};")
     except Exception as e:
-        lines.append(f"\n// 금리 데이터를 불러오지 못했습니다: {e}")
+        prev = previous_consts(["RATES_ASOF", "RATE_LEVELS", "RATE_ROWS", "CURVE_CLASS"])
+        lines.extend(prev)
+        lines.append(f"// 금리 조회 실패, 이전 패널 유지: {e}")
 
     try:
         oas = load_oas()
@@ -328,14 +346,17 @@ def build_js_block(px, cutoffs, periods, base_dates, rows):
         lines.append("];")
         lines.append(f"const CREDIT_CLASS = {js(cls_c)};")
     except Exception as e:
-        lines.append(f"\n// 신용 스프레드를 불러오지 못했습니다: {e}")
+        prev = previous_consts(["CREDIT_ASOF", "CREDIT_LEVELS", "CREDIT_ROWS", "CREDIT_CLASS"])
+        lines.extend(prev)
+        lines.append(f"// 신용 조회 실패, 이전 패널 유지: {e}")
 
     try:
         dxy = load_dollar(px.index)
         dollar = [round((dxy.iloc[-1] / dxy.loc[:c].iloc[-1] - 1) * 100, 1) for _, c in cutoffs]
         lines.append(f"const DOLLAR = {js(dollar)};  // 달러지수(DXY) 기간별 변화(%)")
     except Exception as e:
-        lines.append(f"// 달러지수를 불러오지 못했습니다: {e}")
+        lines.extend(previous_consts(["DOLLAR"]))
+        lines.append(f"// 달러지수 조회 실패, 이전 값 유지: {e}")
 
     return "\n".join(lines)
 
