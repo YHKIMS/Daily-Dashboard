@@ -2,7 +2,7 @@ name: JPM Yield Spread Daily
 
 on:
   schedule:
-    - cron: '0 23 * * 1-5' # UTC 월~금 23:00 (KST 화~토 08:00)
+    - cron: '0 23 * * *' # 매일 KST 08:00 (UTC 23:00)
   workflow_dispatch:
 
 permissions:
