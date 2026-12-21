@@ -48,7 +48,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f output/latest_regime.txt index.html jpm_spread_chart.png jpm_spread_latest.json jpm_spread_history.json rv_vix_chart.png rv_vix_latest.json dkw_chart.png dkw_latest.json
+          git add -f output/latest_regime.txt index.html jpm_spread_chart.png jpm_spread_latest.json jpm_spread_history.json rv_vix_chart.png rv_vix_latest.json dkw_chart.png dkw_chart_ytd.png dkw_latest.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: update daily regime output ($(date -u +'%Y-%m-%d'))"
             git pull --rebase origin main
