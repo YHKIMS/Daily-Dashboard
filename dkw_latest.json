@@ -1,0 +1,16 @@
+{
+  "updated_at": "2026-12-21T10:05:02.745259+00:00",
+  "range": {
+    "start": "1983-01-03",
+    "end": "2026-11-30",
+    "points": 10960
+  },
+  "expected_real_short_rate_pct": 1.28,
+  "expected_inflation_pct": 2.83,
+  "real_term_premium_pct": 0.78,
+  "inflation_risk_premium_pct": 0.1,
+  "nominal_yield_fitted_pct": 4.99,
+  "nominal_yield_raw_pct": 4.97,
+  "source": "Federal Reserve DKW model (monthly update, daily data)",
+  "chart_file": "dkw_chart.png"
+}
