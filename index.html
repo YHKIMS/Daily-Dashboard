@@ -61,6 +61,11 @@ h1{font-size:1.2rem;font-weight:700;text-align:center;margin:0 0 12px}
   <img id="jpm-chart" class="jpm-img" src="jpm_spread_chart.png" alt="JPM Yield Spread Chart">
   <img id="jpm-chart-ytd" class="jpm-img" src="jpm_spread_chart_ytd.png" alt="JPM Yield Spread YTD Chart">
 </section>
+<section id="erp-card" class="jpm-card">
+  <h2 class="sub" style="margin:0 0 8px;">다모다란 내재 주식위험프리미엄 (월별) <small id="erp-asof"></small></h2>
+  <div id="erp-metrics" class="jpm-meta">불러오는 중...</div>
+  <img id="erp-chart" class="jpm-img" src="erp_chart.png" alt="Damodaran Implied ERP Chart">
+</section>
 <section id="rv-vix-card" class="jpm-card">
   <h2 class="sub" style="margin:0 0 8px;">실현변동성 vs VIX 격차 <small id="rv-asof"></small></h2>
   <div id="rv-metrics" class="jpm-meta">불러오는 중...</div>
@@ -252,6 +257,20 @@ document.getElementById("src").innerHTML = SRC.map(s => `<li>${s}</li>`).join(""
     document.getElementById("dkw-chart-ytd").src = `dkw_chart_ytd.png?t=${ts}`;
   } catch (e) {
     document.getElementById("dkw-metrics").textContent = "지표 JSON을 불러오지 못했습니다.";
+  }
+})();
+(async () => {
+  const ts = Date.now();
+  try {
+    const res = await fetch(`erp_latest.json?t=${ts}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = await res.json();
+    document.getElementById("erp-asof").textContent = d.range ? `기준 ${d.range.end}` : "";
+    document.getElementById("erp-metrics").textContent =
+      `내재 ERP ${d.erp_pct}% (전월 ${d.erp_prev_pct}%, ${d.erp_change_pp >= 0 ? "+" : ""}${d.erp_change_pp}pp) | 2008년 이후 중위값 ${d.erp_median_pct}% | 기대수익률 ${d.expected_return_pct}% | 10년물 ${d.us_10y_pct}%`;
+    document.getElementById("erp-chart").src = `erp_chart.png?t=${ts}`;
+  } catch (e) {
+    document.getElementById("erp-metrics").textContent = "지표 JSON을 불러오지 못했습니다.";
   }
 })();
 </script>
