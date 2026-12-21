@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T11:12:27.997357+00:00",
+  "updated_at": "2026-12-21T11:20:45.100512+00:00",
   "range": {
     "start": "1985-01-01",
     "end": "2026-12-18",
@@ -25,5 +25,6 @@
     "IG_YIELD": "history_fallback",
     "SP500": "yahoo_gspc_max"
   },
-  "chart_file": "jpm_spread_chart.png"
+  "chart_file": "jpm_spread_chart.png",
+  "chart_ytd_file": "jpm_spread_chart_ytd.png"
 }
