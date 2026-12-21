@@ -40,6 +40,9 @@ h1{font-size:1.2rem;font-weight:700;text-align:center;margin:0 0 12px}
 .rt th:first-child,.rt td:first-child{text-align:left;font-weight:500}
 .rt th{color:var(--muted);font-weight:500}
 .rt td.cl{font-size:.74rem;color:var(--muted)}
+.jpm-card{border:1px solid var(--grid);border-radius:12px;padding:16px;margin:24px 0 0}
+.jpm-meta{font-size:.82rem;color:var(--muted);margin-bottom:10px}
+.jpm-img{width:100%;border-radius:8px;display:block}
 </style>
 </head>
 <body>
@@ -52,6 +55,11 @@ h1{font-size:1.2rem;font-weight:700;text-align:center;margin:0 0 12px}
 <h2 class="sub">신용 스프레드 <small id="casof"></small></h2>
 <div class="tw" id="credit"></div>
 <ul class="note" id="src" style="padding-left:18px"></ul>
+<section id="jpm-spread-card" class="jpm-card">
+  <h2 class="sub" style="margin:0 0 8px;">주식 이익수익률(E/P) vs 채권 금리 경쟁 <small id="jpm-asof"></small></h2>
+  <div id="jpm-metrics" class="jpm-meta">불러오는 중...</div>
+  <img id="jpm-chart" class="jpm-img" src="jpm_spread_chart.png" alt="JPM Yield Spread Chart">
+</section>
 </main>
 <script>
 /* ===== 매주 이 블록만 수정하세요 ===== */
@@ -181,6 +189,22 @@ const SRC = [
   "신용: FRED ICE BofA OAS(HY BAMLH0A0HYM2, IG BAMLC0A0CM). 스프레드 확대(+)가 위험회피이며 HYG−LQD와 부호가 반대입니다. HYG−LQD는 병행 검증 후 제거할 예정입니다."
 ];
 document.getElementById("src").innerHTML = SRC.map(s => `<li>${s}</li>`).join("");
+
+(async () => {
+  try {
+    const ts = Date.now();
+    const res = await fetch(`jpm_spread_latest.json?t=${ts}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = await res.json();
+    const updated = (d.updated_at || "").slice(0, 16).replace("T", " ");
+    document.getElementById("jpm-asof").textContent = updated ? `갱신 ${updated} UTC` : "";
+    document.getElementById("jpm-metrics").textContent =
+      `E/P ${d.sp500_ep_pct}% | 10Y ${d.us_10y_pct}% (차이 ${d.ep_minus_10y_pp}pp) | IG ${d.us_ig_pct}% (차이 ${d.ep_minus_ig_pp}pp)`;
+    document.getElementById("jpm-chart").src = `jpm_spread_chart.png?t=${ts}`;
+  } catch (e) {
+    document.getElementById("jpm-metrics").textContent = "지표 JSON을 불러오지 못했습니다.";
+  }
+})();
 </script>
 </body>
 </html>
