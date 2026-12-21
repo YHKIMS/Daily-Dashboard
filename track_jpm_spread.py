@@ -11,6 +11,7 @@ MANUAL_FILE = "erp_manual.json"
 HIST_FILE = "jpm_spread_history.json"
 OUT_JSON = "jpm_spread_latest.json"
 CHART_FILE = "jpm_spread_chart.png"
+CHART_YTD_FILE = "jpm_spread_chart_ytd.png"
 
 FRED_URLS = {
     "DGS10": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10",
@@ -243,6 +244,63 @@ def main():
     fig.savefig(CHART_FILE, dpi=150)
     plt.close(fig)
 
+    # YTD 차트: EP vs 10년물 일자별 + 스프레드
+    try:
+        spx_ytd = fetch_yahoo_series("%5EGSPC", range_str="ytd", interval="1d").rename(columns={"value": "spx"})
+        tnx_ytd = fetch_yahoo_series("%5ETNX", range_str="ytd", interval="1d").rename(columns={"value": "tnx"})
+        ytd = pd.merge(spx_ytd, tnx_ytd, on="date", how="inner").dropna()
+        ytd = ytd[(ytd["spx"] > 0) & (ytd["tnx"] > 0)]
+        if forward_eps and not ytd.empty:
+            ytd["ep"] = float(forward_eps) / ytd["spx"] * 100
+            ytd["spread"] = ytd["ep"] - ytd["tnx"]
+            fig, (ax1, ax2) = plt.subplots(
+                2, 1, figsize=(11.5, 6.8), sharex=True,
+                gridspec_kw={"height_ratios": [1, 1], "hspace": 0.08},
+            )
+            ax1.plot(ytd["date"], ytd["ep"], color="#2563eb", linewidth=1.3,
+                     label=f"S&P500 E/P ({ytd['ep'].iloc[-1]:.2f}%)")
+            ax1.plot(ytd["date"], ytd["tnx"], color="#b91c1c", linewidth=1.3,
+                     label=f"US 10Y ({ytd['tnx'].iloc[-1]:.2f}%)")
+            lo = min(float(ytd["ep"].min()), float(ytd["tnx"].min()))
+            hi = max(float(ytd["ep"].max()), float(ytd["tnx"].max()))
+            pad = max((hi - lo) * 0.12, 0.05)
+            ax1.set_ylim(lo - pad, hi + pad)
+            ax1.set_ylabel("Yield (%)")
+            ax1.set_title(
+                f"Stock Earnings Yield vs Bond Yield YTD "
+                f"({ytd['date'].min().strftime('%Y-%m-%d')} ~ {ytd['date'].max().strftime('%Y-%m-%d')})"
+            )
+            ax1.legend(loc="upper left", fontsize=8, ncol=2, framealpha=0.9)
+            ax2.plot(ytd["date"], ytd["spread"], color="#0f766e", linewidth=1.3,
+                     label=f"E/P - 10Y ({ytd['spread'].iloc[-1]:+.2f} %p)")
+            if median_10y is not None:
+                ax2.axhline(median_10y, color="#1e3a8a", linestyle=":", linewidth=1.3,
+                            label=f"Long-run median ({median_10y:+.2f} %p)")
+            ax2.axhline(0, color="#64748b", linestyle="-.", linewidth=1.0, label="Parity")
+            lo2, hi2 = float(ytd["spread"].min()), float(ytd["spread"].max())
+            pad2 = max((hi2 - lo2) * 0.15, 0.05)
+            ax2.set_ylim(lo2 - pad2, hi2 + pad2)
+            i_hi, i_lo = ytd["spread"].idxmax(), ytd["spread"].idxmin()
+            for idx, va, dy in [(i_hi, "bottom", 4), (i_lo, "top", -4)]:
+                ax2.scatter([ytd.loc[idx, "date"]], [ytd.loc[idx, "spread"]],
+                            color="#0f766e", s=22, zorder=5)
+                ax2.annotate(
+                    f"{ytd.loc[idx, 'spread']:+.2f} {ytd.loc[idx, 'date'].strftime('%m-%d')}",
+                    (ytd.loc[idx, "date"], ytd.loc[idx, "spread"]),
+                    textcoords="offset points", xytext=(0, dy),
+                    ha="center", va=va, fontsize=7.5, color="#0f766e",
+                )
+            ax2.set_ylabel("Spread (%p)")
+            ax2.set_xlabel("Date")
+            ax2.legend(loc="upper left", fontsize=8, ncol=3, framealpha=0.9)
+            ax2.xaxis.set_major_locator(mdates.MonthLocator())
+            ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+            fig.autofmt_xdate(rotation=30)
+            fig.tight_layout()
+            fig.savefig(CHART_YTD_FILE, dpi=150)
+            plt.close(fig)
+    except Exception as e:
+        print(f"[WARN] JPM YTD chart failed: {e}")
     trimmed = base_df.tail(1500)
     hist_out = [
         {
@@ -271,6 +329,7 @@ def main():
         "stats_ig": {"mean_pp": mean_ig, "median_pp": median_ig},
         "sources": {"DGS10": src_10y, "IG_YIELD": src_ig, "SP500": src_spx},
         "chart_file": CHART_FILE,
+        "chart_ytd_file": CHART_YTD_FILE,
     }
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
