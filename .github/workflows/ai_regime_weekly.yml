@@ -1,0 +1,35 @@
+name: AI Regime Weekly Tracker
+
+on:
+  schedule:
+    - cron: '15 23 * * 5' # UTC 금요일 23:15 = 한국 토요일 08:15
+  workflow_dispatch: # 수동 즉시 실행 버튼 활성화
+
+permissions:
+  contents: write
+
+jobs:
+  run-tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pandas matplotlib
+
+      - name: Run AI regime tracker
+        run: python track_ai_regime.py
+
+      - name: Commit and push results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ai_regime_latest.json ai_regime_chart.png
+          git diff --cached --quiet || git commit -m "chore: update ai regime json and chart"
+          git push
