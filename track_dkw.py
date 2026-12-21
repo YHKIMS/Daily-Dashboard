@@ -110,13 +110,14 @@ def main():
     fig.savefig(CHART_FILE, dpi=150)
     plt.close(fig)
 
-    # YTD 차트: 올해 구간만 같은 구성으로
+    # YTD 차트: 위 누적 분해 + 아래 팩터별 개별 패널(세로축 확대)
     ytd = df[df["date"] >= pd.Timestamp(df["date"].max().year, 1, 1)]
     if not ytd.empty:
-        fig, (ax1, ax2) = plt.subplots(
-            2, 1, figsize=(11.5, 6.8), sharex=True,
-            gridspec_kw={"height_ratios": [1.15, 1], "hspace": 0.08},
+        fig, axes = plt.subplots(
+            5, 1, figsize=(11.5, 9.5), sharex=True,
+            gridspec_kw={"height_ratios": [1.6, 1, 1, 1, 1], "hspace": 0.12},
         )
+        ax1 = axes[0]
         ax1.stackplot(
             ytd["date"],
             [ytd[c] for c, _, _ in FACTORS],
@@ -132,20 +133,25 @@ def main():
             f"({ytd['date'].min().strftime('%Y-%m-%d')} ~ {end_str})"
         )
         ax1.legend(loc="upper right", fontsize=8, ncol=2, framealpha=0.9)
-        for col, label, color in FACTORS:
-            ax2.plot(ytd["date"], ytd[col], color=color, linewidth=1.2,
-                     label=f"{label} ({latest[col]:.2f}%)")
-        ax2.axhline(0, color="#64748b", linestyle="-.", linewidth=1.0)
-        if latest_rstar is not None:
-            rs_ytd = rstar[rstar["date"] >= pd.Timestamp(df["date"].max().year, 1, 1)]
-            ax2.plot(rs_ytd["date"], rs_ytd["rstar"], color="#111827", linewidth=1.4,
-                     linestyle="--", marker="o", markersize=3,
-                     label=f"r* HLW ({latest_rstar:.2f}%)")
-        ax2.set_ylabel("Component (%)")
-        ax2.set_xlabel("Date")
-        ax2.legend(loc="upper right", fontsize=8, ncol=2, framealpha=0.9)
-        ax2.xaxis.set_major_locator(mdates.MonthLocator())
-        ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
+        for ax, (col, label, color) in zip(axes[1:], FACTORS):
+            ax.plot(ytd["date"], ytd[col], color=color, linewidth=1.3,
+                    label=f"{label} ({latest[col]:.2f}%)")
+            if col == "exp.real.short.rate.10" and latest_rstar is not None:
+                rs_ytd = rstar[rstar["date"] >= pd.Timestamp(df["date"].max().year, 1, 1)]
+                ax.plot(rs_ytd["date"], rs_ytd["rstar"], color="#111827", linewidth=1.3,
+                        linestyle="--", marker="o", markersize=3,
+                        label=f"r* HLW ({latest_rstar:.2f}%)")
+            lo, hi = float(ytd[col].min()), float(ytd[col].max())
+            if col == "exp.real.short.rate.10" and latest_rstar is not None and not rs_ytd.empty:
+                lo = min(lo, float(rs_ytd["rstar"].min()))
+                hi = max(hi, float(rs_ytd["rstar"].max()))
+            pad = max((hi - lo) * 0.15, 0.02)
+            ax.set_ylim(lo - pad, hi + pad)
+            ax.set_ylabel("%", fontsize=9)
+            ax.legend(loc="upper right", fontsize=8, ncol=2, framealpha=0.9)
+        axes[-1].set_xlabel("Date")
+        axes[-1].xaxis.set_major_locator(mdates.MonthLocator())
+        axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
         fig.autofmt_xdate(rotation=30)
         fig.tight_layout()
         fig.savefig(CHART_YTD_FILE, dpi=150)
