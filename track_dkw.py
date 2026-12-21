@@ -8,6 +8,10 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 URL = "https://www.federalreserve.gov/econres/notes/feds-notes/DKW_updates.csv"
+RSTAR_URL = (
+    "https://www.newyorkfed.org/medialibrary/media/research/economists/"
+    "williams/data/Holston_Laubach_Williams_current_estimates.xlsx"
+)
 OUT_JSON = "dkw_latest.json"
 CHART_FILE = "dkw_chart.png"
 CHART_YTD_FILE = "dkw_chart_ytd.png"
@@ -38,8 +42,31 @@ def fetch_dkw() -> pd.DataFrame:
     return df.dropna(subset=["date"] + cols).sort_values("date").reset_index(drop=True)
 
 
+def fetch_rstar() -> pd.DataFrame:
+    """뉴욕연준 HLW r* 추정치 (분기). 실패하면 빈 프레임."""
+    try:
+        req = urllib.request.Request(
+            RSTAR_URL,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36"},
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            raw = resp.read()
+        xls = pd.read_excel(io.BytesIO(raw), sheet_name="HLW Estimates", header=None)
+        out = pd.DataFrame({
+            "date": pd.to_datetime(xls.iloc[:, 0], errors="coerce"),
+            "rstar": pd.to_numeric(xls.iloc[:, 10], errors="coerce"),
+            "trend_growth": pd.to_numeric(xls.iloc[:, 2], errors="coerce"),
+        }).dropna(subset=["date", "rstar"])
+        return out.sort_values("date").reset_index(drop=True)
+    except Exception as e:
+        print(f"[WARN] HLW r* fetch failed: {e}")
+        return pd.DataFrame(columns=["date", "rstar", "trend_growth"])
+
+
 def main():
     df = fetch_dkw()
+    rstar = fetch_rstar()
+    latest_rstar = float(rstar["rstar"].iloc[-1]) if not rstar.empty else None
     latest = df.iloc[-1]
     start_str = df["date"].min().strftime("%Y-%m-%d")
     end_str = df["date"].max().strftime("%Y-%m-%d")
@@ -69,6 +96,9 @@ def main():
         ax2.plot(df["date"], df[col], color=color, linewidth=1.0,
                  label=f"{label} ({latest[col]:.2f}%)")
     ax2.axhline(0, color="#64748b", linestyle="-.", linewidth=1.0)
+    if latest_rstar is not None:
+        ax2.plot(rstar["date"], rstar["rstar"], color="#111827", linewidth=1.4,
+                 linestyle="--", label=f"r* HLW ({latest_rstar:.2f}%)")
     ax2.set_ylabel("Component (%)")
     ax2.set_xlabel("Date")
     ax2.legend(loc="upper right", fontsize=8, ncol=2, framealpha=0.9)
@@ -106,6 +136,11 @@ def main():
             ax2.plot(ytd["date"], ytd[col], color=color, linewidth=1.2,
                      label=f"{label} ({latest[col]:.2f}%)")
         ax2.axhline(0, color="#64748b", linestyle="-.", linewidth=1.0)
+        if latest_rstar is not None:
+            rs_ytd = rstar[rstar["date"] >= pd.Timestamp(df["date"].max().year, 1, 1)]
+            ax2.plot(rs_ytd["date"], rs_ytd["rstar"], color="#111827", linewidth=1.4,
+                     linestyle="--", marker="o", markersize=3,
+                     label=f"r* HLW ({latest_rstar:.2f}%)")
         ax2.set_ylabel("Component (%)")
         ax2.set_xlabel("Date")
         ax2.legend(loc="upper right", fontsize=8, ncol=2, framealpha=0.9)
@@ -139,7 +174,13 @@ def main():
             "inflation_risk_premium": ytd_bp("inflation.risk.prem.10"),
             "nominal_yield_fitted": ytd_bp("nominal.yield.fitted.10"),
         },
-        "source": "Federal Reserve DKW model (monthly update, daily data)",
+        "rstar_hlw_pct": round(latest_rstar, 2) if latest_rstar is not None else None,
+        "rstar_date": rstar["date"].max().strftime("%Y-%m-%d") if not rstar.empty else None,
+        "policy_stance_gap_pp": (
+            round(float(latest["exp.real.short.rate.10"]) - latest_rstar, 2)
+            if latest_rstar is not None else None
+        ),
+        "source": "Federal Reserve DKW model (monthly update, daily data); r* NY Fed HLW",
         "chart_file": CHART_FILE,
         "chart_ytd_file": CHART_YTD_FILE,
     }
