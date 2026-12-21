@@ -42,8 +42,9 @@ def fetch_fred(url: str) -> pd.DataFrame:
     return df
 
 
-def fetch_tnx_yahoo_1y() -> pd.DataFrame:
-    url = "https://query1.finance.yahoo.com/v8/finance/chart/%5ETNX?range=1y&interval=1d"
+def fetch_tnx_yahoo_max() -> pd.DataFrame:
+    # Yahoo ^TNX 최대 가용 기간 조회
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/%5ETNX?range=max&interval=1d"
     payload = json.loads(http_get_text(url, "application/json,*/*;q=0.8"))
     res = payload["chart"]["result"][0]
     ts = res["timestamp"]
@@ -55,7 +56,7 @@ def fetch_tnx_yahoo_1y() -> pd.DataFrame:
     df["value"] = pd.to_numeric(df["value"], errors="coerce")
     df = df.dropna().sort_values("date").drop_duplicates("date").reset_index(drop=True)
     if df.empty:
-        raise ValueError("Empty ^TNX series")
+        raise ValueError("Empty ^TNX max series")
     return df
 
 
@@ -92,26 +93,29 @@ def main():
     dgs10 = None
     src_10y = "history_fallback"
     try:
-        dgs10 = fetch_fred(FRED_URLS["DGS10"]).tail(260)
+        dgs10 = fetch_fred(FRED_URLS["DGS10"])
         src_10y = "fred_live"
     except Exception as e:
         print(f"[WARN] FRED DGS10 failed: {e}")
         try:
-            dgs10 = fetch_tnx_yahoo_1y()
-            src_10y = "yahoo_tnx_1y"
+            dgs10 = fetch_tnx_yahoo_max()
+            src_10y = "yahoo_tnx_max"
         except Exception as e2:
-            print(f"[WARN] Yahoo ^TNX failed: {e2}")
+            print(f"[WARN] Yahoo ^TNX max failed: {e2}")
 
     ig = None
     src_ig = "history_fallback"
     try:
-        ig = fetch_fred(FRED_URLS["IG_YIELD"]).tail(260)
+        ig = fetch_fred(FRED_URLS["IG_YIELD"])
         src_ig = "fred_live"
     except Exception as e:
         print(f"[WARN] FRED IG_YIELD failed: {e}")
 
-    # 시계열 병합
-    base_df = hist_df[["date", "us_10y_pct", "us_ig_pct"]].copy() if not hist_df.empty else pd.DataFrame(columns=["date", "us_10y_pct", "us_ig_pct"])
+    base_df = (
+        hist_df[["date", "us_10y_pct", "us_ig_pct"]].copy()
+        if not hist_df.empty
+        else pd.DataFrame(columns=["date", "us_10y_pct", "us_ig_pct"])
+    )
 
     if dgs10 is not None and not dgs10.empty:
         f10 = dgs10.rename(columns={"value": "dgs10_live"})
@@ -137,39 +141,51 @@ def main():
     base_df["spread_10y"] = ep - pd.to_numeric(base_df["us_10y_pct"], errors="coerce")
     base_df["spread_ig"] = ep - pd.to_numeric(base_df["us_ig_pct"], errors="coerce")
 
-    plot_df = base_df.tail(260).copy()
+    s10 = base_df.dropna(subset=["spread_10y"])
+    sig = base_df.dropna(subset=["spread_ig"])
 
-    latest_10y = float(plot_df["us_10y_pct"].dropna().iloc[-1]) if plot_df["us_10y_pct"].notna().any() else 5.0
-    latest_ig = float(plot_df["us_ig_pct"].dropna().iloc[-1]) if plot_df["us_ig_pct"].notna().any() else 6.5
+    latest_10y = float(s10["us_10y_pct"].iloc[-1]) if not s10.empty else 5.0
+    latest_ig = float(sig["us_ig_pct"].iloc[-1]) if not sig.empty else 6.5
     spread_10y = round(ep - latest_10y, 2)
     spread_ig = round(ep - latest_ig, 2)
 
-    plt.style.use("seaborn-v0_8-darkgrid")
-    fig, ax = plt.subplots(figsize=(10, 4.5))
+    # 주 통계(E/P - 10Y 기준, IG가 있으면 별도 집계)
+    mean_10y = round(float(s10["spread_10y"].mean()), 2) if not s10.empty else None
+    median_10y = round(float(s10["spread_10y"].median()), 2) if not s10.empty else None
+    mean_ig = round(float(sig["spread_ig"].mean()), 2) if not sig.empty else None
+    median_ig = round(float(sig["spread_ig"].median()), 2) if not sig.empty else None
 
-    s10 = plot_df.dropna(subset=["spread_10y"])
-    sig = plot_df.dropna(subset=["spread_ig"])
+    plt.style.use("seaborn-v0_8-darkgrid")
+    fig, ax = plt.subplots(figsize=(11, 4.8))
 
     if not s10.empty:
-        ax.plot(s10["date"], s10["spread_10y"], label=f"E/P - 10Y ({spread_10y:+.2f} pp)", color="#2563eb", linewidth=2.0)
-    if not sig.empty:
-        ax.plot(sig["date"], sig["spread_ig"], label=f"E/P - IG ({spread_ig:+.2f} pp)", color="#d97706", linewidth=2.0)
+        ax.plot(s10["date"], s10["spread_10y"], label=f"E/P - 10Y ({spread_10y:+.2f} pp)", color="#2563eb", linewidth=1.8)
+        ax.axhline(mean_10y, linestyle="--", linewidth=1.3, color="#0ea5e9", label=f"10Y Mean ({mean_10y:+.2f} pp)")
+        ax.axhline(median_10y, linestyle=":", linewidth=1.6, color="#1e3a8a", label=f"10Y Median ({median_10y:+.2f} pp)")
 
-    ax.axhline(0, color="#64748b", linestyle="--", linewidth=1.2, label="Parity (0.00 pp)")
-    ax.set_title(f"Spread Trend (E/P {ep:.2f}% - Bonds) | 10Y: {spread_10y:+.2f}pp, IG: {spread_ig:+.2f}pp")
+    if not sig.empty:
+        ax.plot(sig["date"], sig["spread_ig"], label=f"E/P - IG ({spread_ig:+.2f} pp)", color="#d97706", linewidth=1.8)
+        ax.axhline(mean_ig, linestyle="--", linewidth=1.2, color="#f59e0b", label=f"IG Mean ({mean_ig:+.2f} pp)")
+        ax.axhline(median_ig, linestyle=":", linewidth=1.5, color="#92400e", label=f"IG Median ({median_ig:+.2f} pp)")
+
+    ax.axhline(0, color="#64748b", linestyle="-.", linewidth=1.1, label="Parity (0.00 pp)")
+
+    start_str = base_df["date"].min().strftime("%Y-%m-%d") if not base_df.empty else "N/A"
+    end_str = base_df["date"].max().strftime("%Y-%m-%d") if not base_df.empty else "N/A"
+    ax.set_title(f"Spread Trend ({start_str} ~ {end_str}) | E/P {ep:.2f}% - Bonds")
     ax.set_xlabel("Date")
     ax.set_ylabel("Spread (%p)")
     ax.xaxis.set_major_locator(mdates.AutoDateLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d"))
     fig.autofmt_xdate()
-    ax.legend(loc="best")
+    ax.legend(loc="best", fontsize=8.5, ncol=2)
     fig.tight_layout()
     fig.savefig(CHART_FILE, dpi=150)
     plt.close(fig)
 
-    # 누적 이력 저장 (최근 400일치 유지)
+    # 전체 이력 보존(용량 부담이 커지면 tail(2000)로 제한 가능)
     hist_out = []
-    for _, r in base_df.tail(400).iterrows():
+    for _, r in base_df.iterrows():
         hist_out.append({
             "date": pd.Timestamp(r["date"]).strftime("%Y-%m-%d"),
             "us_10y_pct": None if pd.isna(r["us_10y_pct"]) else round(float(r["us_10y_pct"]), 3),
@@ -182,20 +198,21 @@ def main():
 
     out = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
+        "range": {"start": start_str, "end": end_str, "points": len(hist_out)},
         "sp500_ep_pct": ep,
         "us_10y_pct": round(latest_10y, 2),
         "us_ig_pct": round(latest_ig, 2),
         "ep_minus_10y_pp": spread_10y,
         "ep_minus_ig_pp": spread_ig,
+        "stats_10y": {"mean_pp": mean_10y, "median_pp": median_10y},
+        "stats_ig": {"mean_pp": mean_ig, "median_pp": median_ig},
         "sources": {"DGS10": src_10y, "IG_YIELD": src_ig},
-        "points": len(hist_out),
         "chart_file": CHART_FILE,
     }
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
 
-    print(f"[JPM Spread] points={len(hist_out)} | 10Y={src_10y} | IG={src_ig}")
+    print(f"[JPM Spread] {start_str}~{end_str} ({len(hist_out)} pts) | 10Y mean/med={mean_10y}/{median_10y}")
 
 
 if __name__ == "__main__":
-    main()
