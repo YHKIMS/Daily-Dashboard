@@ -180,9 +180,9 @@ def main():
     sig = base_df.dropna(subset=["spread_ig"])
 
     latest_10y = float(s10["us_10y_pct"].iloc[-1]) if not s10.empty else 5.0
-    latest_ig = float(sig["us_ig_pct"].iloc[-1]) if not sig.empty else 6.5
+    latest_ig = float(sig["us_ig_pct"].iloc[-1]) if not sig.empty else None
     spread_10y = round(ep - latest_10y, 2)
-    spread_ig = round(ep - latest_ig, 2)
+    spread_ig = round(ep - latest_ig, 2) if latest_ig is not None else None
 
     mean_10y = round(float(s10["spread_10y"].mean()), 2) if not s10.empty else None
     median_10y = round(float(s10["spread_10y"].median()), 2) if not s10.empty else None
@@ -264,7 +264,7 @@ def main():
         "sp500_forward_eps": forward_eps,
         "sp500_level": latest_spx,
         "us_10y_pct": round(latest_10y, 2),
-        "us_ig_pct": round(latest_ig, 2),
+        "us_ig_pct": round(latest_ig, 2) if latest_ig is not None else None,
         "ep_minus_10y_pp": spread_10y,
         "ep_minus_ig_pp": spread_ig,
         "stats_10y": {"mean_pp": mean_10y, "median_pp": median_10y},
