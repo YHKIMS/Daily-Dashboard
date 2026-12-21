@@ -1,0 +1,17 @@
+{
+  "updated_at": "2026-12-21T12:40:19.556236+00:00",
+  "range": {
+    "start": "2008-09-01",
+    "end": "2026-12-01",
+    "points": 219
+  },
+  "erp_pct": 4.62,
+  "erp_prev_pct": 4.41,
+  "erp_change_pp": 0.21,
+  "erp_median_pct": 5.03,
+  "expected_return_pct": 8.93,
+  "us_10y_pct": 4.96,
+  "sp500_level": 7345.0,
+  "source": "Damodaran implied ERP by month (NYU Stern)",
+  "chart_file": "erp_chart.png"
+}
