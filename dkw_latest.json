@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T10:05:02.745259+00:00",
+  "updated_at": "2026-12-21T10:11:37.408627+00:00",
   "range": {
     "start": "1983-01-03",
     "end": "2026-11-30",
@@ -11,6 +11,15 @@
   "inflation_risk_premium_pct": 0.1,
   "nominal_yield_fitted_pct": 4.99,
   "nominal_yield_raw_pct": 4.97,
+  "ytd_base_date": "2025-12-31",
+  "ytd_change_bp": {
+    "expected_real_short_rate": 38,
+    "expected_inflation": 15,
+    "real_term_premium": 16,
+    "inflation_risk_premium": 3,
+    "nominal_yield_fitted": 72
+  },
   "source": "Federal Reserve DKW model (monthly update, daily data)",
-  "chart_file": "dkw_chart.png"
+  "chart_file": "dkw_chart.png",
+  "chart_ytd_file": "dkw_chart_ytd.png"
 }
