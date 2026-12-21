@@ -147,6 +147,17 @@ def main():
                 hi = max(hi, float(rs_ytd["rstar"].max()))
             pad = max((hi - lo) * 0.15, 0.02)
             ax.set_ylim(lo - pad, hi + pad)
+            # 올해 고점·저점 날짜 표시
+            i_hi, i_lo = ytd[col].idxmax(), ytd[col].idxmin()
+            for idx, va, dy in [(i_hi, "bottom", 4), (i_lo, "top", -4)]:
+                ax.scatter([ytd.loc[idx, "date"]], [ytd.loc[idx, col]],
+                           color=color, s=22, zorder=5)
+                ax.annotate(
+                    f"{ytd.loc[idx, col]:.2f}% {ytd.loc[idx, 'date'].strftime('%m-%d')}",
+                    (ytd.loc[idx, "date"], ytd.loc[idx, col]),
+                    textcoords="offset points", xytext=(0, dy),
+                    ha="center", va=va, fontsize=7.5, color=color,
+                )
             ax.set_ylabel("%", fontsize=9)
             ax.legend(loc="upper right", fontsize=8, ncol=2, framealpha=0.9)
         axes[-1].set_xlabel("Date")
