@@ -65,6 +65,7 @@ h1{font-size:1.2rem;font-weight:700;text-align:center;margin:0 0 12px}
   <h2 class="sub" style="margin:0 0 8px;">실현변동성 vs VIX 격차 <small id="rv-asof"></small></h2>
   <div id="rv-metrics" class="jpm-meta">불러오는 중...</div>
   <img id="rv-chart" class="jpm-img" src="rv_vix_chart.png" alt="RV VIX Gap Chart">
+  <img id="rv-chart-ytd" class="jpm-img" src="rv_vix_chart_ytd.png" alt="RV VIX Gap YTD Chart">
 </section>
 <section id="dkw-card" class="jpm-card">
   <h2 class="sub" style="margin:0 0 8px;">미 10년물 금리 분해 (연준 DKW) <small id="dkw-asof"></small></h2>
@@ -230,6 +231,7 @@ document.getElementById("src").innerHTML = SRC.map(s => `<li>${s}</li>`).join(""
     document.getElementById("rv-metrics").textContent =
       `VIX ${d.vix} | RV 21일 ${d.realized_vol_pct}% | 격차 ${d.gap_vix_minus_rv_pp}pp (중위값 ${d.gap_median_pp}pp, 하위 ${d.gap_percentile}%)`;
     document.getElementById("rv-chart").src = `rv_vix_chart.png?t=${ts}`;
+    document.getElementById("rv-chart-ytd").src = `rv_vix_chart_ytd.png?t=${ts}`;
   } catch (e) {
     document.getElementById("rv-metrics").textContent = "지표 JSON을 불러오지 못했습니다.";
   }
