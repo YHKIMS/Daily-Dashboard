@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T10:11:37.408627+00:00",
+  "updated_at": "2026-12-21T10:17:51.663540+00:00",
   "range": {
     "start": "1983-01-03",
     "end": "2026-11-30",
@@ -19,7 +19,10 @@
     "inflation_risk_premium": 3,
     "nominal_yield_fitted": 72
   },
-  "source": "Federal Reserve DKW model (monthly update, daily data)",
+  "rstar_hlw_pct": 1.09,
+  "rstar_date": "2026-07-01",
+  "policy_stance_gap_pp": 0.19,
+  "source": "Federal Reserve DKW model (monthly update, daily data); r* NY Fed HLW",
   "chart_file": "dkw_chart.png",
   "chart_ytd_file": "dkw_chart_ytd.png"
 }
