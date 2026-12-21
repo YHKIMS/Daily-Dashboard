@@ -125,6 +125,25 @@ def main():
     except Exception as e:
         print(f"[WARN] Yahoo ^GSPC max failed: {e}")
 
+    # EP 매일 갱신: 고정된 포워드 EPS 앵커를 최신 S&P500 종가로 나눈다.
+    # EPS 앵커는 erp_manual.json의 sp500_forward_eps (JPM 기준 갱신 시 함께 수정).
+    forward_eps = manual.get("sp500_forward_eps")
+    latest_spx_close = None
+    try:
+        spx_daily = fetch_yahoo_series("%5EGSPC", range_str="5d", interval="1d")
+        spx_daily = spx_daily[spx_daily["value"] > 0]
+        if not spx_daily.empty:
+            latest_spx_close = float(spx_daily["value"].iloc[-1])
+    except Exception as e:
+        print(f"[WARN] Yahoo ^GSPC daily failed: {e}")
+    if latest_spx_close is None and spx is not None and not spx.empty:
+        spx_pos = spx[spx["value"] > 0]
+        if not spx_pos.empty:
+            latest_spx_close = float(spx_pos["value"].iloc[-1])
+    if forward_eps and latest_spx_close:
+        ep = float(forward_eps) / latest_spx_close * 100
+        print(f"[JPM Spread] EP daily: EPS {forward_eps} / SPX {latest_spx_close:.2f} = {ep:.2f}%")
+
     base_df = (
         hist_df[["date", "us_10y_pct", "us_ig_pct"]].copy()
         if not hist_df.empty
@@ -241,7 +260,8 @@ def main():
     out = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "range": {"start": start_str, "end": end_str, "points": len(hist_out)},
-        "sp500_ep_pct": ep,
+        "sp500_ep_pct": round(ep, 2),
+        "sp500_forward_eps": forward_eps,
         "sp500_level": latest_spx,
         "us_10y_pct": round(latest_10y, 2),
         "us_ig_pct": round(latest_ig, 2),
