@@ -409,7 +409,7 @@
     "date": "1999-07-01",
     "us_10y_pct": 5.885,
     "us_ig_pct": null,
-    "spread_10y": 0.11,
+    "spread_10y": 0.12,
     "spread_ig": null
   },
   {
@@ -724,7 +724,7 @@
     "date": "2010-10-01",
     "us_10y_pct": 3.305,
     "us_ig_pct": null,
-    "spread_10y": 2.69,
+    "spread_10y": 2.7,
     "spread_ig": null
   },
   {
@@ -801,7 +801,7 @@
     "date": "2013-07-01",
     "us_10y_pct": 2.615,
     "us_ig_pct": null,
-    "spread_10y": 3.38,
+    "spread_10y": 3.39,
     "spread_ig": null
   },
   {
@@ -850,7 +850,7 @@
     "date": "2015-04-01",
     "us_10y_pct": 2.335,
     "us_ig_pct": null,
-    "spread_10y": 3.66,
+    "spread_10y": 3.67,
     "spread_ig": null
   },
   {
@@ -1228,7 +1228,7 @@
     "date": "2026-01-05",
     "us_10y_pct": 4.165,
     "us_ig_pct": null,
-    "spread_10y": 1.83,
+    "spread_10y": 1.84,
     "spread_ig": null
   },
   {
@@ -1361,7 +1361,7 @@
     "date": "2026-02-02",
     "us_10y_pct": 4.275,
     "us_ig_pct": null,
-    "spread_10y": 1.72,
+    "spread_10y": 1.73,
     "spread_ig": null
   },
   {
@@ -1375,7 +1375,7 @@
     "date": "2026-02-04",
     "us_10y_pct": 4.275,
     "us_ig_pct": null,
-    "spread_10y": 1.72,
+    "spread_10y": 1.73,
     "spread_ig": null
   },
   {
@@ -1445,7 +1445,7 @@
     "date": "2026-02-19",
     "us_10y_pct": 4.075,
     "us_ig_pct": null,
-    "spread_10y": 1.92,
+    "spread_10y": 1.93,
     "spread_ig": null
   },
   {
@@ -1557,7 +1557,7 @@
     "date": "2026-03-13",
     "us_10y_pct": 4.285,
     "us_ig_pct": null,
-    "spread_10y": 1.71,
+    "spread_10y": 1.72,
     "spread_ig": null
   },
   {
@@ -1921,7 +1921,7 @@
     "date": "2026-05-28",
     "us_10y_pct": 4.455,
     "us_ig_pct": null,
-    "spread_10y": 1.54,
+    "spread_10y": 1.55,
     "spread_ig": null
   },
   {
@@ -1942,7 +1942,7 @@
     "date": "2026-06-02",
     "us_10y_pct": 4.455,
     "us_ig_pct": null,
-    "spread_10y": 1.54,
+    "spread_10y": 1.55,
     "spread_ig": null
   },
   {
@@ -2089,7 +2089,7 @@
     "date": "2026-07-02",
     "us_10y_pct": 4.485,
     "us_ig_pct": null,
-    "spread_10y": 1.51,
+    "spread_10y": 1.52,
     "spread_ig": null
   },
   {
@@ -2229,7 +2229,7 @@
     "date": "2026-07-31",
     "us_10y_pct": 4.745,
     "us_ig_pct": null,
-    "spread_10y": 1.25,
+    "spread_10y": 1.26,
     "spread_ig": null
   },
   {
