@@ -60,6 +60,7 @@ def main():
     latest = df.iloc[-1]
     median_gap = float(df["gap"].median())
     mean_gap = float(df["gap"].mean())
+    gap_percentile = float((df["gap"] <= latest["gap"]).mean() * 100)
     start_str = df["date"].min().strftime("%Y-%m-%d")
     end_str = df["date"].max().strftime("%Y-%m-%d")
 
@@ -80,7 +81,7 @@ def main():
     ax1.legend(loc="upper left", fontsize=8, ncol=2, framealpha=0.9)
 
     ax2.plot(df["date"], df["gap"], color="#0f766e", linewidth=0.9,
-             label=f"Gap VIX-RV ({latest['gap']:+.2f} %p)")
+             label=f"Gap VIX-RV ({latest['gap']:+.2f} %p, pct {gap_percentile:.1f})")
     ax2.axhline(median_gap, color="#b91c1c", linestyle="--", linewidth=1.3,
                 label=f"Median ({median_gap:+.2f} %p)")
     ax2.axhline(0, color="#64748b", linestyle="-.", linewidth=1.0,
@@ -126,6 +127,7 @@ def main():
         "gap_vix_minus_rv_pp": round(float(latest["gap"]), 2),
         "gap_median_pp": round(median_gap, 2),
         "gap_mean_pp": round(mean_gap, 2),
+        "gap_percentile": round(gap_percentile, 1),
         "sources": {"VIX": "yahoo_vix_daily", "SP500": "yahoo_gspc_daily"},
         "chart_file": CHART_FILE,
     }
