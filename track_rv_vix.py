@@ -54,7 +54,7 @@ def main():
     spx["log_ret"] = np.log(spx["spx"] / spx["spx"].shift(1))
     spx["rv"] = spx["log_ret"].rolling(RV_WINDOW).std() * np.sqrt(252) * 100
 
-    df = pd.merge(spx[["date", "rv"]], vix, on="date", how="inner").dropna()
+    df = pd.merge(spx[["date", "spx", "rv"]], vix, on="date", how="inner").dropna()
     df["gap"] = df["vix"] - df["rv"]  # VIX - RV (%p)
 
     latest = df.iloc[-1]
@@ -93,7 +93,22 @@ def main():
                      color="#b91c1c", alpha=0.18, interpolate=True)
     ax2.set_ylabel("Gap (%p)")
     ax2.set_xlabel("Date")
-    ax2.legend(loc="upper left", fontsize=8, ncol=3, framealpha=0.9)
+
+    # S&P500 겹치기: 오른쪽 로그 축, 옅게 깔아 격차 굴곡이 먼저 보이게
+    ax3 = ax2.twinx()
+    ax3.plot(df["date"], df["spx"], color="#94a3b8", linewidth=1.0, alpha=0.55,
+             label=f"S&P 500 log ({latest['spx']:,.0f})")
+    ax3.set_yscale("log")
+    ax3.set_ylabel("S&P 500 (log)", color="#64748b")
+    ax3.tick_params(axis="y", colors="#64748b")
+    ax3.grid(False)
+    ax2.set_zorder(ax3.get_zorder() + 1)
+    ax2.patch.set_visible(False)
+
+    handles, labels = ax2.get_legend_handles_labels()
+    h3, l3 = ax3.get_legend_handles_labels()
+    ax2.legend(handles + h3, labels + l3, loc="upper left", fontsize=8,
+               ncol=4, framealpha=0.9)
 
     ax2.xaxis.set_major_locator(mdates.YearLocator(2))
     ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
