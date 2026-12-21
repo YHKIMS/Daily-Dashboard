@@ -30,13 +30,21 @@ def http_get_text(url: str, accept: str = "*/*") -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
+def normalize_dates(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+    dt = pd.to_datetime(out["date"], errors="coerce")
+    if getattr(dt.dt, "tz", None) is not None:
+        dt = dt.dt.tz_convert("UTC").dt.tz_localize(None)
+    out["date"] = dt.dt.normalize()
+    out["value"] = pd.to_numeric(out["value"], errors="coerce")
+    return out.dropna(subset=["date", "value"]).sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
+
+
 def fetch_fred(url: str) -> pd.DataFrame:
     raw = http_get_text(url, "text/csv,*/*;q=0.8")
     df = pd.read_csv(io.StringIO(raw)).iloc[:, :2].copy()
     df.columns = ["date", "value"]
-    df["date"] = pd.to_datetime(df["date"], errors="coerce")
-    df["value"] = pd.to_numeric(df["value"], errors="coerce")
-    df = df.dropna().sort_values("date").drop_duplicates("date").reset_index(drop=True)
+    df = normalize_dates(df)
     if df.empty:
         raise ValueError("Empty FRED series")
     return df
@@ -48,12 +56,8 @@ def fetch_yahoo_series(symbol: str, range_str: str = "max", interval: str = "1d"
     res = payload["chart"]["result"][0]
     ts = res["timestamp"]
     closes = res["indicators"]["quote"][0]["close"]
-    df = pd.DataFrame({
-        "date": pd.to_datetime(ts, unit="s").normalize(),
-        "value": closes,
-    })
-    df["value"] = pd.to_numeric(df["value"], errors="coerce")
-    df = df.dropna().sort_values("date").drop_duplicates("date").reset_index(drop=True)
+    df = pd.DataFrame({"date": pd.to_datetime(ts, unit="s"), "value": closes})
+    df = normalize_dates(df)
     if df.empty:
         raise ValueError(f"Empty {symbol} series")
     return df
@@ -74,7 +78,10 @@ def load_history(manual: dict) -> pd.DataFrame:
     if not rows:
         return pd.DataFrame(columns=["date", "us_10y_pct", "us_ig_pct", "spread_10y", "spread_ig"])
     df = pd.DataFrame(rows)
-    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    dt = pd.to_datetime(df["date"], errors="coerce")
+    if getattr(dt.dt, "tz", None) is not None:
+        dt = dt.dt.tz_convert("UTC").dt.tz_localize(None)
+    df["date"] = dt.dt.normalize()
     for col in ["us_10y_pct", "us_ig_pct", "spread_10y", "spread_ig"]:
         if col not in df.columns:
             df[col] = float("nan")
@@ -144,7 +151,9 @@ def main():
             base_df["us_ig_pct"] = base_df["ig_live"].combine_first(base_df["us_ig_pct"])
             base_df = base_df.drop(columns=["ig_live"])
 
-    base_df = base_df.dropna(subset=["date"]).sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
+    base_df = normalize_dates(base_df.assign(value=base_df.get("us_10y_pct", 0.0)).drop(columns=["value"], errors="ignore")) if False else (
+        base_df.dropna(subset=["date"]).sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
+    )
     base_df["spread_10y"] = ep - pd.to_numeric(base_df["us_10y_pct"], errors="coerce")
     base_df["spread_ig"] = ep - pd.to_numeric(base_df["us_ig_pct"], errors="coerce")
 
@@ -162,37 +171,55 @@ def main():
     median_ig = round(float(sig["spread_ig"].median()), 2) if not sig.empty else None
 
     plt.style.use("seaborn-v0_8-darkgrid")
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7.6), sharex=True, gridspec_kw={"height_ratios": [1.35, 1]})
+    fig, ax1 = plt.subplots(figsize=(11.5, 5.4))
+    ax2 = ax1.twinx()
+    ax2.grid(False)
+
+    handles, labels = [], []
 
     if not s10.empty:
-        ax1.plot(s10["date"], s10["spread_10y"], label=f"E/P - 10Y ({spread_10y:+.2f} pp)", color="#2563eb", linewidth=1.8)
-        ax1.axhline(mean_10y, linestyle="--", linewidth=1.3, color="#0ea5e9", label=f"10Y Mean ({mean_10y:+.2f} pp)")
-        ax1.axhline(median_10y, linestyle=":", linewidth=1.6, color="#1e3a8a", label=f"10Y Median ({median_10y:+.2f} pp)")
+        l, = ax1.plot(s10["date"], s10["spread_10y"], label=f"E/P - 10Y ({spread_10y:+.2f} pp)", color="#2563eb", linewidth=1.8)
+        handles.append(l); labels.append(l.get_label())
+        h_mean = ax1.axhline(mean_10y, linestyle="--", linewidth=1.2, color="#0ea5e9", label=f"10Y Mean ({mean_10y:+.2f} pp)")
+        h_med = ax1.axhline(median_10y, linestyle=":", linewidth=1.5, color="#1e3a8a", label=f"10Y Median ({median_10y:+.2f} pp)")
+        handles.extend([h_mean, h_med]); labels.extend([h_mean.get_label(), h_med.get_label()])
 
     if not sig.empty:
-        ax1.plot(sig["date"], sig["spread_ig"], label=f"E/P - IG ({spread_ig:+.2f} pp)", color="#d97706", linewidth=1.8)
-        ax1.axhline(mean_ig, linestyle="--", linewidth=1.2, color="#f59e0b", label=f"IG Mean ({mean_ig:+.2f} pp)")
-        ax1.axhline(median_ig, linestyle=":", linewidth=1.5, color="#92400e", label=f"IG Median ({median_ig:+.2f} pp)")
+        l, = ax1.plot(sig["date"], sig["spread_ig"], label=f"E/P - IG ({spread_ig:+.2f} pp)", color="#d97706", linewidth=1.8)
+        handles.append(l); labels.append(l.get_label())
+        h_mean = ax1.axhline(mean_ig, linestyle="--", linewidth=1.1, color="#f59e0b", label=f"IG Mean ({mean_ig:+.2f} pp)")
+        h_med = ax1.axhline(median_ig, linestyle=":", linewidth=1.4, color="#92400e", label=f"IG Median ({median_ig:+.2f} pp)")
+        handles.extend([h_mean, h_med]); labels.extend([h_mean.get_label(), h_med.get_label()])
 
-    ax1.axhline(0, color="#64748b", linestyle="-.", linewidth=1.1, label="Parity (0.00 pp)")
-    start_str = base_df["date"].min().strftime("%Y-%m-%d") if not base_df.empty else "N/A"
-    end_str = base_df["date"].max().strftime("%Y-%m-%d") if not base_df.empty else "N/A"
-    ax1.set_title(f"Spread Trend ({start_str} ~ {end_str}) | E/P {ep:.2f}% - Bonds")
-    ax1.set_ylabel("Spread (%p)")
-    ax1.legend(loc="best", fontsize=8.5, ncol=2)
+    h_par = ax1.axhline(0, color="#64748b", linestyle="-.", linewidth=1.1, label="Parity (0.00 pp)")
+    handles.append(h_par); labels.append(h_par.get_label())
 
     latest_spx = None
     if spx is not None and not spx.empty:
-        latest_spx = round(float(spx["value"].iloc[-1]), 2)
-        ax2.plot(spx["date"], spx["value"], color="#0f766e", linewidth=1.8, label=f"S&P 500 ({latest_spx:,.2f})")
-        ax2.legend(loc="upper left", fontsize=8.5)
-    else:
-        ax2.text(0.5, 0.5, "S&P 500 Unavailable", ha="center", va="center", transform=ax2.transAxes)
-    ax2.set_ylabel("S&P 500")
-    ax2.set_xlabel("Date")
-    ax2.xaxis.set_major_locator(mdates.AutoDateLocator())
-    ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d"))
+        spx_pos = spx[spx["value"] > 0]
+        if not spx_pos.empty:
+            latest_spx = round(float(spx_pos["value"].iloc[-1]), 2)
+            l_spx, = ax2.plot(
+                spx_pos["date"],
+                spx_pos["value"],
+                color="#0f766e",
+                linewidth=1.6,
+                alpha=0.85,
+                label=f"S&P 500 log ({latest_spx:,.2f})",
+            )
+            ax2.set_yscale("log")
+            handles.append(l_spx); labels.append(l_spx.get_label())
+
+    start_str = base_df["date"].min().strftime("%Y-%m-%d") if not base_df.empty else "N/A"
+    end_str = base_df["date"].max().strftime("%Y-%m-%d") if not base_df.empty else "N/A"
+    ax1.set_title(f"Spread vs S&P 500 Overlay ({start_str} ~ {end_str}) | E/P {ep:.2f}%")
+    ax1.set_xlabel("Date")
+    ax1.set_ylabel("Spread (%p)", color="#1e3a8a")
+    ax2.set_ylabel("S&P 500 (log scale)", color="#0f766e")
+    ax1.xaxis.set_major_locator(mdates.AutoDateLocator())
+    ax1.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d"))
     fig.autofmt_xdate()
+    ax1.legend(handles, labels, loc="upper left", fontsize=8, ncol=2, framealpha=0.9)
     fig.tight_layout()
     fig.savefig(CHART_FILE, dpi=150)
     plt.close(fig)
@@ -228,7 +255,7 @@ def main():
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
 
-    print(f"[JPM Spread] {start_str}~{end_str} | SPX={latest_spx} | src={src_10y}/{src_spx}")
+    print(f"[JPM Spread] overlay {start_str}~{end_str} | SPX={latest_spx} | src={src_10y}/{src_spx}")
 
 
 if __name__ == "__main__":
