@@ -59,6 +59,18 @@ h1{font-size:1.2rem;font-weight:700;text-align:center;margin:0 0 12px}
   <h2 class="sub" style="margin:0 0 8px;">주식 이익수익률(E/P) vs 채권 금리 경쟁 <small id="jpm-asof"></small></h2>
   <div id="jpm-metrics" class="jpm-meta">불러오는 중...</div>
   <img id="jpm-chart" class="jpm-img" src="jpm_spread_chart.png" alt="JPM Yield Spread Chart">
+  <img id="jpm-chart-ytd" class="jpm-img" src="jpm_spread_chart_ytd.png" alt="JPM Yield Spread YTD Chart">
+</section>
+<section id="rv-vix-card" class="jpm-card">
+  <h2 class="sub" style="margin:0 0 8px;">실현변동성 vs VIX 격차 <small id="rv-asof"></small></h2>
+  <div id="rv-metrics" class="jpm-meta">불러오는 중...</div>
+  <img id="rv-chart" class="jpm-img" src="rv_vix_chart.png" alt="RV VIX Gap Chart">
+</section>
+<section id="dkw-card" class="jpm-card">
+  <h2 class="sub" style="margin:0 0 8px;">미 10년물 금리 분해 (연준 DKW) <small id="dkw-asof"></small></h2>
+  <div id="dkw-metrics" class="jpm-meta">불러오는 중...</div>
+  <img id="dkw-chart" class="jpm-img" src="dkw_chart.png" alt="DKW Decomposition Chart">
+  <img id="dkw-chart-ytd" class="jpm-img" src="dkw_chart_ytd.png" alt="DKW Decomposition YTD Chart">
 </section>
 </main>
 <script>
@@ -200,10 +212,44 @@ document.getElementById("src").innerHTML = SRC.map(s => `<li>${s}</li>`).join(""
     const updated = (d.updated_at || "").slice(0, 16).replace("T", " ");
     document.getElementById("jpm-asof").textContent = updated ? `갱신 ${updated} UTC` : "";
     document.getElementById("jpm-metrics").textContent =
-      `E/P ${d.sp500_ep_pct}% | 10Y ${d.us_10y_pct}% (차이 ${d.ep_minus_10y_pp}pp) | IG ${d.us_ig_pct}% (차이 ${d.ep_minus_ig_pp}pp)`;
+      `E/P ${d.sp500_ep_pct}% | 10Y ${d.us_10y_pct}% (차이 ${d.ep_minus_10y_pp}pp)` +
+      (d.us_ig_pct == null ? " | IG 데이터 없음" : ` | IG ${d.us_ig_pct}% (차이 ${d.ep_minus_ig_pp}pp)`);
     document.getElementById("jpm-chart").src = `jpm_spread_chart.png?t=${ts}`;
+    document.getElementById("jpm-chart-ytd").src = `jpm_spread_chart_ytd.png?t=${ts}`;
   } catch (e) {
     document.getElementById("jpm-metrics").textContent = "지표 JSON을 불러오지 못했습니다.";
+  }
+})();
+(async () => {
+  const ts = Date.now();
+  try {
+    const res = await fetch(`rv_vix_latest.json?t=${ts}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = await res.json();
+    document.getElementById("rv-asof").textContent = d.range ? `기준 ${d.range.end}` : "";
+    document.getElementById("rv-metrics").textContent =
+      `VIX ${d.vix} | RV 21일 ${d.realized_vol_pct}% | 격차 ${d.gap_vix_minus_rv_pp}pp (중위값 ${d.gap_median_pp}pp, 하위 ${d.gap_percentile}%)`;
+    document.getElementById("rv-chart").src = `rv_vix_chart.png?t=${ts}`;
+  } catch (e) {
+    document.getElementById("rv-metrics").textContent = "지표 JSON을 불러오지 못했습니다.";
+  }
+  try {
+    const res = await fetch(`dkw_latest.json?t=${ts}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = await res.json();
+    document.getElementById("dkw-asof").textContent = d.range ? `기준 ${d.range.end}` : "";
+    const y = d.ytd_change_bp || {};
+    document.getElementById("dkw-metrics").textContent =
+      `기대 실질단기금리 ${d.expected_real_short_rate_pct}% (${y.expected_real_short_rate >= 0 ? "+" : ""}${y.expected_real_short_rate}bp) | ` +
+      `기대인플레이션 ${d.expected_inflation_pct}% (${y.expected_inflation >= 0 ? "+" : ""}${y.expected_inflation}bp) | ` +
+      `실질 기간프리미엄 ${d.real_term_premium_pct}% (${y.real_term_premium >= 0 ? "+" : ""}${y.real_term_premium}bp) | ` +
+      `인플레이션 리스크프리미엄 ${d.inflation_risk_premium_pct}% (${y.inflation_risk_premium >= 0 ? "+" : ""}${y.inflation_risk_premium}bp) | ` +
+      `명목금리 ${d.nominal_yield_fitted_pct}% (${y.nominal_yield_fitted >= 0 ? "+" : ""}${y.nominal_yield_fitted}bp) | ` +
+      `r* ${d.rstar_hlw_pct}% (정책 스탠스 차이 ${d.policy_stance_gap_pp}pp)`;
+    document.getElementById("dkw-chart").src = `dkw_chart.png?t=${ts}`;
+    document.getElementById("dkw-chart-ytd").src = `dkw_chart_ytd.png?t=${ts}`;
+  } catch (e) {
+    document.getElementById("dkw-metrics").textContent = "지표 JSON을 불러오지 못했습니다.";
   }
 })();
 </script>
