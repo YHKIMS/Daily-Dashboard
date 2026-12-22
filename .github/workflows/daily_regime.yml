@@ -57,7 +57,7 @@ jobs:
         run: python -u track_kr_adr.py
 
       - name: Track GEX DIX
-          run: python -u track_gex_dix.py || true
+      run: python -u track_gex_dix.py || true
         
       - name: Commit output if changed
         run: |
