@@ -36,32 +36,31 @@ jobs:
         continue-on-error: true
         run: python -u track_jpm_spread.py
 
-      - name: Run AAII sentiment script
+      - name: Run RV-VIX script
         continue-on-error: true
-        run: python -u track_aaii.py
+        run: python -u track_rv_vix.py
 
-      - name: Run ICSA script
+      - name: Run DKW script
         continue-on-error: true
-        run: python -u track_icsa.py
+        run: python -u track_dkw.py
 
-      - name: Run sector RS script
+      - name: Run ERP script
         continue-on-error: true
-        run: python -u track_sector_rs.py
+        run: python -u track_erp.py
 
       - name: Run asset RS script
         continue-on-error: true
         run: python -u track_asset_rs.py
 
-      - name: Commit updated data and chart
+      - name: Commit output if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in index.html latest.json history.jsonl regime_chart.png jpm_spread_chart.png jpm_spread_latest.json aaii_sentiment.png aaii_latest.json icsa_chart.png icsa_latest.json sector_rs_chart.png sector_rs_latest.json asset_rs_chart.png asset_rs_latest.json; do
-            if [ -e "$f" ]; then git add "$f"; fi
+          for f in output/latest_regime.txt index.html jpm_spread_chart.png jpm_spread_chart_ytd.png jpm_spread_latest.json jpm_spread_history.json rv_vix_chart.png rv_vix_chart_ytd.png rv_vix_latest.json dkw_chart.png dkw_chart_ytd.png dkw_latest.json erp_chart.png erp_latest.json asset_rs_chart.png asset_rs_latest.json; do
+            if [ -e "$f" ]; then git add -f "$f"; fi
           done
-          if git diff --cached --quiet; then
-            echo "No changes to commit"
-            exit 0
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update daily regime output ($(date -u +'%Y-%m-%d'))"
+            git pull --rebase origin main
+            git push
           fi
-          git commit -m "Update daily regime dashboard"
-          git push
