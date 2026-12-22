@@ -1,8 +1,9 @@
 import io
 import json
 import os
+import re
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -90,6 +91,39 @@ def load_history(manual: dict) -> pd.DataFrame:
     return df.dropna(subset=["date"]).sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
 
 
+def fetch_factset_forward_eps():
+    try:
+        from pypdf import PdfReader
+    except Exception as e:
+        print(f"[WARN] pypdf unavailable: {e}")
+        return None, None
+    today = datetime.now(timezone.utc).date()
+    friday = today - timedelta(days=(today.weekday() - 4) % 7)
+    for weeks_back in range(4):
+        d = friday - timedelta(weeks=weeks_back)
+        url = ("https://go.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/"
+               f"Earnings%20Insight/EarningsInsight_{d:%m%d%y}.pdf")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = resp.read()
+            if len(data) < 100000:
+                continue
+            reader = PdfReader(io.BytesIO(data))
+            text = "\n".join((pg.extract_text() or "") for pg in reader.pages[:20])
+            pe_m = re.search(r"forward 12-month P/E ratio for the S&P 500 is ([0-9]+\.[0-9]+)", text)
+            close_m = re.search(r"above the closing price of ([0-9,]+\.[0-9]+)", text)
+            if pe_m and close_m:
+                pe = float(pe_m.group(1))
+                close = float(close_m.group(1).replace(",", ""))
+                eps = round(close / pe, 2)
+                print(f"[JPM Spread] FactSet {d} forward EPS {eps} (close {close} / PE {pe})")
+                return eps, d.isoformat()
+        except Exception as e:
+            print(f"[WARN] FactSet {d} failed: {e}")
+    return None, None
+
+
 def main():
     with open(MANUAL_FILE, "r", encoding="utf-8") as f:
         manual = json.load(f)
@@ -129,6 +163,13 @@ def main():
     # EP 매일 갱신: 고정된 포워드 EPS 앵커를 최신 S&P500 종가로 나눈다.
     # EPS 앵커는 erp_manual.json의 sp500_forward_eps (JPM 기준 갱신 시 함께 수정).
     forward_eps = manual.get("sp500_forward_eps")
+    eps_source = "manual_anchor"
+    eps_asof = manual.get("as_of")
+    fs_eps, fs_date = fetch_factset_forward_eps()
+    if fs_eps:
+        forward_eps = fs_eps
+        eps_source = "factset_weekly"
+        eps_asof = fs_date
     latest_spx_close = None
     try:
         spx_daily = fetch_yahoo_series("%5EGSPC", range_str="5d", interval="1d")
@@ -320,6 +361,8 @@ def main():
         "range": {"start": start_str, "end": end_str, "points": len(hist_out)},
         "sp500_ep_pct": round(ep, 2),
         "sp500_forward_eps": forward_eps,
+        "eps_source": eps_source,
+        "eps_asof": eps_asof,
         "sp500_level": latest_spx,
         "us_10y_pct": round(latest_10y, 2),
         "us_ig_pct": round(latest_ig, 2) if latest_ig is not None else None,
