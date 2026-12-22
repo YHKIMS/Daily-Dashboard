@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import statistics
 import re
 import subprocess
 import urllib.request
@@ -273,8 +274,9 @@ def plot_dashboard(
         ax_bot.plot(a_dates, a_vals, color=ADR_COLOR, lw=1.8)
         ax_bot.scatter([a_dates[-1]], [a_vals[-1]], color=ADR_COLOR, s=28, zorder=5)
         status_txt, status_col = adr_status(a_vals[-1])
+        pct = 100.0 * sum(1 for v in a_vals if v <= a_vals[-1]) / len(a_vals)
         ax_bot.annotate(
-            f"{a_vals[-1]:.2f}\n{status_txt}",
+            f"{a_vals[-1]:.2f} (상위 {100-pct:.0f}%)\n{status_txt}",
             xy=(a_dates[-1], a_vals[-1]),
             xytext=(8, 0), textcoords="offset points",
             ha="left", va="center", fontsize=8.2, fontweight="bold", color=status_col,
@@ -286,6 +288,35 @@ def plot_dashboard(
         ax_bot.text(a_dates[0], 73.0, "침체 75", fontsize=7.8, color=OVERSOLD, va="top",
                     bbox=dict(boxstyle="square,pad=0.08", facecolor=CARD_BG, edgecolor="none", alpha=0.78))
 
+        med_val = statistics.median(a_vals)
+        hi_i = a_vals.index(max(a_vals)); lo_i = a_vals.index(min(a_vals))
+        ax_bot.axhline(med_val, color="#7c3aed", ls="-.", lw=1.1, alpha=0.85)
+        ax_bot.text(a_dates[0], med_val + 1.2, f"중위값 {med_val:.1f}", fontsize=7.8, color="#7c3aed", va="bottom",
+                    bbox=dict(boxstyle="square,pad=0.08", facecolor=CARD_BG, edgecolor="none", alpha=0.78))
+        ax_bot.scatter([a_dates[hi_i], a_dates[lo_i]], [a_vals[hi_i], a_vals[lo_i]], color=[OVERHEAT, OVERSOLD], s=34, zorder=6)
+        ax_bot.annotate(f"최고 {a_vals[hi_i]:.1f}\n{a_dates[hi_i].strftime('%y-%m-%d')}", xy=(a_dates[hi_i], a_vals[hi_i]),
+                        xytext=(0, 9), textcoords="offset points", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=OVERHEAT,
+                        bbox=dict(boxstyle="round,pad=0.18", facecolor="#ffffff", edgecolor=OVERHEAT, lw=0.7, alpha=0.95))
+        ax_bot.annotate(f"최저 {a_vals[lo_i]:.1f}\n{a_dates[lo_i].strftime('%y-%m-%d')}", xy=(a_dates[lo_i], a_vals[lo_i]),
+                        xytext=(0, -9), textcoords="offset points", ha="center", va="top", fontsize=7.6, fontweight="bold", color=OVERSOLD,
+                        bbox=dict(boxstyle="round,pad=0.18", facecolor="#ffffff", edgecolor=OVERSOLD, lw=0.7, alpha=0.95))
+        # 주요 피크 표시 (전후 30거래일 내 최고 & 105 이상, 간격 45일 이상)
+        peaks = []
+        for i in range(len(a_vals)):
+            lo, hi = max(0, i - 30), min(len(a_vals), i + 31)
+            if a_vals[i] >= 105 and a_vals[i] == max(a_vals[lo:hi]):
+                if peaks and (a_dates[i] - a_dates[peaks[-1]]).days < 45:
+                    if a_vals[i] > a_vals[peaks[-1]]:
+                        peaks[-1] = i
+                else:
+                    peaks.append(i)
+        for i in peaks:
+            if i in (hi_i, len(a_vals) - 1):
+                continue
+            ax_bot.scatter([a_dates[i]], [a_vals[i]], color=ADR_COLOR, s=16, zorder=5)
+            ax_bot.annotate(f"{a_vals[i]:.0f}\n{a_dates[i].strftime('%y-%m-%d')}", xy=(a_dates[i], a_vals[i]),
+                            xytext=(0, 6), textcoords="offset points", ha="center", va="bottom", fontsize=6.4, color=ADR_COLOR,
+                            bbox=dict(boxstyle="round,pad=0.12", facecolor="#ffffff", edgecolor="#d6b48a", lw=0.5, alpha=0.9))
         ax_bot.set_ylim(ymin, ymax)
         ax_bot.set_title(f"{label} 20일 ADR (%)", loc="left", fontsize=11.5, fontweight="bold", color=TEXT, pad=7)
         ax_bot.xaxis.set_major_locator(mdates.MonthLocator(interval=3))
@@ -337,6 +368,10 @@ def main() -> None:
             "adr_date": adr_data[market][-1][0],
             "adr_20d": round(adr_val, 2),
             "status": status_txt,
+            "adr_percentile": round(100.0 * sum(1 for _, v in adr_data[market] if v <= adr_val) / len(adr_data[market]), 1),
+            "adr_median": round(statistics.median([v for _, v in adr_data[market]]), 2),
+            "adr_high": {"date": max(adr_data[market], key=lambda x: x[1])[0], "value": round(max(v for _, v in adr_data[market]), 2)},
+            "adr_low": {"date": min(adr_data[market], key=lambda x: x[1])[0], "value": round(min(v for _, v in adr_data[market]), 2)},
         }
     OUT_JSON.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
