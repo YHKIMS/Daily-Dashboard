@@ -56,11 +56,14 @@ jobs:
         continue-on-error: true
         run: python -u track_kr_adr.py
 
+      - name: Track GEX DIX
+          run: python -u track_gex_dix.py || true
+        
       - name: Commit output if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in output/latest_regime.txt index.html jpm_spread_chart.png jpm_spread_chart_ytd.png jpm_spread_latest.json jpm_spread_history.json rv_vix_chart.png rv_vix_chart_ytd.png rv_vix_latest.json dkw_chart.png dkw_chart_ytd.png dkw_latest.json erp_chart.png erp_latest.json asset_rs_chart.png asset_rs_latest.json kr_adr_chart.png kr_adr_latest.json kr_adr_history.json; do
+          for f in output/latest_regime.txt index.html jpm_spread_chart.png jpm_spread_chart_ytd.png jpm_spread_latest.json jpm_spread_history.json rv_vix_chart.png rv_vix_chart_ytd.png rv_vix_latest.json dkw_chart.png dkw_chart_ytd.png dkw_latest.json erp_chart.png erp_latest.json asset_rs_chart.png asset_rs_latest.json kr_adr_chart.png kr_adr_latest.json kr_adr_history.json gex_dix_chart.png gex_dix_latest.json; do
             if [ -e "$f" ]; then git add -f "$f"; fi
           done
           if ! git diff --staged --quiet; then
