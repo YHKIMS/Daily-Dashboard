@@ -1,0 +1,25 @@
+{
+  "updated_at": "2026-12-22T13:37:34.580239+00:00",
+  "range": {
+    "start": "2025-01-01",
+    "end": "2026-12-22"
+  },
+  "font": "Noto Sans CJK JP",
+  "chart_file": "kospi_kosdaq_adr.png",
+  "markets": {
+    "KOSPI": {
+      "index_date": "2026-12-22",
+      "index": 5173.41,
+      "adr_date": "2026-12-22",
+      "adr_20d": 120.42,
+      "status": "과열권 (≥120)"
+    },
+    "KOSDAQ": {
+      "index_date": "2026-12-22",
+      "index": 744.27,
+      "adr_date": "2026-12-22",
+      "adr_20d": 120.2,
+      "status": "과열권 (≥120)"
+    }
+  }
+}
