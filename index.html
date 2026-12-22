@@ -79,6 +79,11 @@ h1{font-size:1.2rem;font-weight:700;text-align:center;margin:0 0 12px}
   <img id="dkw-chart-ytd" class="jpm-img" src="dkw_chart_ytd.png" alt="DKW Decomposition YTD Chart">
 </section>
 <section id="asset-rs-card" class="jpm-card"> <h2 class="sub" style="margin:0 0 8px;">자산군 상대강도 (vs SPY, 연초 대비)<small id="asset-rs-asof"></small></h2> <div id="asset-rs-metrics" class="jpm-meta">불러오는 중...</div> <img id="asset-rs-chart" class="jpm-img" src="asset_rs_chart.png" alt="Asset Class Relative Strength Chart"> </section> 
+<section id="kospi-adr-card" class="jpm-card">
+  <h2 class="sub" style="margin:0 0 8px;">코스피·코스닥과 ADR <small id="kospi-adr-asof"></small></h2>
+  <div id="kospi-adr-metrics" class="jpm-meta">불러오는 중...</div>
+  <img id="kospi-adr-chart" class="jpm-img" src="kospi_kosdaq_adr.png" alt="코스피·코스닥과 20일 ADR 차트">
+</section>
 </main>
 <script>
 /* ===== 매주 이 블록만 수정하세요 ===== */
@@ -275,5 +280,28 @@ document.getElementById("src").innerHTML = SRC.map(s => `<li>${s}</li>`).join(""
   }
 })();
 </script>
-<script>(async()=>{const ts=Date.now();try{const res=await fetch('asset_rs_latest.json?t='+ts);if(!res.ok)throw new Error('HTTP '+res.status);const d=await res.json();document.getElementById('asset-rs-asof').textContent=d.range?'기준 '+d.range.end:'';document.getElementById('asset-rs-metrics').textContent=Object.entries(d.rs_vs_spy_ytd_pct||{}).map(([k,v])=>k+' '+(v>=0?'+':'')+Number(v).toFixed(2)+'%p').join(' | ');document.getElementById('asset-rs-chart').src='asset_rs_chart.png?t='+ts;}catch(e){document.getElementById('asset-rs-metrics').textContent='지표 JSON을 불러오지 못했습니다.';}})();</script></body>
+<script>(async()=>{const ts=Date.now();try{const res=await fetch('asset_rs_latest.json?t='+ts);if(!res.ok)throw new Error('HTTP '+res.status);const d=await res.json();document.getElementById('asset-rs-asof').textContent=d.range?'기준 '+d.range.end:'';document.getElementById('asset-rs-metrics').textContent=Object.entries(d.rs_vs_spy_ytd_pct||{}).map(([k,v])=>k+' '+(v>=0?'+':'')+Number(v).toFixed(2)+'%p').join(' | ');document.getElementById('asset-rs-chart').src='asset_rs_chart.png?t='+ts;}catch(e){document.getElementById('asset-rs-metrics').textContent='지표 JSON을 불러오지 못했습니다.';}})();</script>
+<script>
+(async () => {
+  const ts = Date.now();
+  try {
+    const res = await fetch(`kospi_kosdaq_adr_latest.json?t=${ts}`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = await res.json();
+    const k = d.markets?.KOSPI;
+    const kq = d.markets?.KOSDAQ;
+    const asof = k?.adr_date || d.range?.end || "";
+    document.getElementById("kospi-adr-asof").textContent = asof ? `기준 ${asof}` : "";
+    if (k && kq) {
+      document.getElementById("kospi-adr-metrics").textContent =
+        `코스피 ${k.index.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · 20일 ADR ${k.adr_20d.toFixed(2)} (${k.status})` +
+        ` | 코스닥 ${kq.index.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · 20일 ADR ${kq.adr_20d.toFixed(2)} (${kq.status})`;
+    }
+    document.getElementById("kospi-adr-chart").src = `kospi_kosdaq_adr.png?t=${ts}`;
+  } catch (e) {
+    document.getElementById("kospi-adr-metrics").textContent = "지표 JSON을 불러오지 못했습니다.";
+  }
+})();
+</script>
+</body>
 </html>
