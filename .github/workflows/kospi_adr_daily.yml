@@ -1,0 +1,54 @@
+name: KOSPI KOSDAQ ADR Daily
+
+on:
+  schedule:
+    # 월~금 07:30 UTC = 한국 시간 평일 16:30 (장 마감 후)
+    - cron: "30 7 * * 1-5"
+  workflow_dispatch:
+
+concurrency:
+  group: kospi-adr-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-kospi-adr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Korean font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+
+      - name: Install dependencies
+        run: pip install matplotlib
+
+      - name: Generate KOSPI/KOSDAQ ADR chart
+        run: python -u generate_kospi_adr.py
+
+      - name: Verify generated files
+        run: ls -la kospi_kosdaq_adr.png kospi_kosdaq_adr_latest.json
+
+      - name: Commit and push results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in kospi_kosdaq_adr.png kospi_kosdaq_adr_latest.json; do
+            if [ -e "$f" ]; then git add -f "$f"; fi
+          done
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update KOSPI/KOSDAQ ADR chart ($(date -u +'%Y-%m-%d'))"
+            git pull --rebase origin main
+            git push
+          fi
