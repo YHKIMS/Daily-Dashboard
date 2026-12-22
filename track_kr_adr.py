@@ -5,7 +5,7 @@ Breadth: Naver marketValue list (stocks only, ETF/ETN excluded),
 accumulated daily into kr_adr_history.json. ADR needs 20 trading days;
 until then adr_pct is null and the chart shows index only for ADR panel.
 """
-import json, os, urllib.request
+import collections, concurrent.futures, json, os, urllib.request
 from datetime import datetime, timezone
 
 import matplotlib
@@ -37,16 +37,47 @@ def breadth(market):
         s = d.get("stocks", [])
         if not s:
             break
-        stocks += [x for x in s if x.get("stockEndType") == "stock"]
+        stocks += [x for x in s if x.get("stockEndType") == "stock" and x["itemCode"].endswith("0")]
     up = sum(1 for x in stocks if float(x["fluctuationsRatio"]) > 0)
     dn = sum(1 for x in stocks if float(x["fluctuationsRatio"]) < 0)
     date = stocks[0]["localTradedAt"][:10] if stocks else None
     return date, up, dn, len(stocks)
 
+def backfill(hist):
+    """Recompute past breadth from per-stock price history (60 trading days)."""
+    for market in ["KOSPI", "KOSDAQ"]:
+        codes = []
+        for p in range(1, 40):
+            d = get(f"https://m.stock.naver.com/api/stocks/marketValue/{market}?page={p}&pageSize=100")
+            rows = d.get("stocks", [])
+            if not rows:
+                break
+            codes += [x["itemCode"] for x in rows
+                      if x.get("stockEndType") == "stock" and x["itemCode"].endswith("0")]
+        def one(code):
+            try:
+                d = get(f"https://m.stock.naver.com/api/stock/{code}/price?pageSize=60&page=1")
+                return [(r["localTradedAt"], float(r["fluctuationsRatio"])) for r in d]
+            except Exception:
+                return []
+        counts = collections.defaultdict(lambda: [0, 0])
+        with concurrent.futures.ThreadPoolExecutor(24) as ex:
+            for rows in ex.map(one, codes):
+                for date, r in rows:
+                    if r > 0:
+                        counts[date][0] += 1
+                    elif r < 0:
+                        counts[date][1] += 1
+        for date, (u, dn) in counts.items():
+            hist.setdefault(date, {})[market] = {"up": u, "down": dn}
+    return hist
+
 def main():
     hist = {}
     if os.path.exists(HIST):
         hist = json.load(open(HIST))
+    if len(hist) < 20:
+        hist = backfill(hist)
     latest = {}
     for market in ["KOSPI", "KOSDAQ"]:
         date, up, dn, n = breadth(market)
