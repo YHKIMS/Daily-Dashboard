@@ -78,11 +78,7 @@ h1{font-size:1.2rem;font-weight:700;text-align:center;margin:0 0 12px}
   <img id="dkw-chart" class="jpm-img" src="dkw_chart.png" alt="DKW Decomposition Chart">
   <img id="dkw-chart-ytd" class="jpm-img" src="dkw_chart_ytd.png" alt="DKW Decomposition YTD Chart">
 </section>
-<section id="asset-rs-card" class="jpm-card"> <h2 class="sub" style="margin:0 0 8px;">자산군 상대강도 (vs SPY, 연초 대비)<small id="asset-rs-asof"></small></h2> <div id="asset-rs-metrics" class="jpm-meta">불러오는 중...</div> <img id="asset-rs-chart" class="jpm-img" src="asset_rs_chart.png" alt="Asset Class Relative Strength Chart"> </section> <section id="kr-adr-card" class="jpm-card">
-<h2 class="sub" style="margin:0 0 8px;">코스피·코스닥 ADR <small id="kr-adr-asof" style="font-weight:400;color:#6b7280;"></small></h2>
-<div id="kr-adr-metrics" class="jpm-meta">불러오는 중...</div>
-<img id="kr-adr-chart" class="jpm-img" src="kr_adr_chart.png" alt="코스피·코스닥 지수 및 ADR 차트">
-</section>
+<section id="asset-rs-card" class="jpm-card"> <h2 class="sub" style="margin:0 0 8px;">자산군 상대강도 (vs SPY, 연초 대비)<small id="asset-rs-asof"></small></h2> <div id="asset-rs-metrics" class="jpm-meta">불러오는 중...</div> <img id="asset-rs-chart" class="jpm-img" src="asset_rs_chart.png" alt="Asset Class Relative Strength Chart"> </section> 
 </main>
 <script>
 /* ===== 매주 이 블록만 수정하세요 ===== */
@@ -280,20 +276,4 @@ document.getElementById("src").innerHTML = SRC.map(s => `<li>${s}</li>`).join(""
 })();
 </script>
 <script>(async()=>{const ts=Date.now();try{const res=await fetch('asset_rs_latest.json?t='+ts);if(!res.ok)throw new Error('HTTP '+res.status);const d=await res.json();document.getElementById('asset-rs-asof').textContent=d.range?'기준 '+d.range.end:'';document.getElementById('asset-rs-metrics').textContent=Object.entries(d.rs_vs_spy_ytd_pct||{}).map(([k,v])=>k+' '+(v>=0?'+':'')+Number(v).toFixed(2)+'%p').join(' | ');document.getElementById('asset-rs-chart').src='asset_rs_chart.png?t='+ts;}catch(e){document.getElementById('asset-rs-metrics').textContent='지표 JSON을 불러오지 못했습니다.';}})();</script></body>
-<script>
-(async () => {
-  const ts = Date.now();
-  try {
-    const res = await fetch('kr_adr_latest.json?t=' + ts);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const d = await res.json();
-    const fmt = (m, label) => { const x = d.markets[m]; const adr = x.adr_20d != null ? 'ADR ' + x.adr_20d : 'ADR 누적 ' + x.breadth_days + '/20일'; return label + ' ' + x.index.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' · 상승 ' + x.up + ' / 하락 ' + x.down + ' · ' + adr; };
-    document.getElementById('kr-adr-asof').textContent = d.markets.KOSPI.date ? '기준 ' + d.markets.KOSPI.date : '';
-    document.getElementById('kr-adr-metrics').textContent = fmt('KOSPI', '코스피') + ' | ' + fmt('KOSDAQ', '코스닥');
-    document.getElementById('kr-adr-chart').src = 'kr_adr_chart.png?t=' + ts;
-  } catch (e) {
-    document.getElementById('kr-adr-metrics').textContent = '지표 JSON을 불러오지 못했습니다.';
-  }
-})();
-</script>
 </html>
