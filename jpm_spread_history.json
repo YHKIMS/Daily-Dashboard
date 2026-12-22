@@ -2924,5 +2924,12 @@
     "us_ig_pct": null,
     "spread_10y": 0.78,
     "spread_ig": null
+  },
+  {
+    "date": "2026-12-22",
+    "us_10y_pct": 5.026,
+    "us_ig_pct": null,
+    "spread_10y": 0.77,
+    "spread_ig": null
   }
 ]
