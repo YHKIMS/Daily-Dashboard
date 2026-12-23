@@ -1,0 +1,15 @@
+{
+  "asof": "2026-12-21",
+  "cds_bp": {
+    "CoreWeave": 970.8,
+    "SoftBank Group": 550.0,
+    "Oracle": 342.0,
+    "Broadcom": 165.0,
+    "Nvidia": 128.0,
+    "Meta": 102.2,
+    "Alphabet": 82.1
+  },
+  "hy_oas_bp": null,
+  "hy_asof": null,
+  "source": "macrofinance.ai (DTCC/SEC), FRED BAMLH0A0HYM2"
+}
