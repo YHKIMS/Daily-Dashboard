@@ -1,11 +1,1301 @@
 {
- "2026-12-21": {
-  "CoreWeave": 970.8,
-  "SoftBank Group": 550.0,
-  "Oracle": 342.0,
+ "2025-12-23": {
+  "Oracle": 145.0
+ },
+ "2025-12-24": {
+  "Oracle": 144.499
+ },
+ "2025-12-29": {
+  "Oracle": 145.998
+ },
+ "2025-12-30": {
+  "Oracle": 145.998
+ },
+ "2025-12-31": {
+  "Oracle": 144.998
+ },
+ "2026-01-02": {
+  "Oracle": 144.998
+ },
+ "2026-01-05": {
+  "Oracle": 143.499
+ },
+ "2026-01-06": {
+  "Oracle": 145.5
+ },
+ "2026-01-07": {
+  "Oracle": 145.499
+ },
+ "2026-01-08": {
+  "Oracle": 147.499
+ },
+ "2026-01-09": {
+  "Oracle": 150.499
+ },
+ "2026-01-12": {
+  "Oracle": 149.499
+ },
+ "2026-01-13": {
+  "Oracle": 149.499
+ },
+ "2026-01-14": {
+  "Oracle": 150.5
+ },
+ "2026-01-15": {
+  "Oracle": 150.499
+ },
+ "2026-01-16": {
+  "Oracle": 151.0
+ },
+ "2026-01-19": {
+  "Oracle": 150.499
+ },
+ "2026-01-20": {
+  "Oracle": 153.499
+ },
+ "2026-01-21": {
+  "Oracle": 155.0
+ },
+ "2026-01-22": {
+  "Oracle": 154.499
+ },
+ "2026-01-23": {
+  "Oracle": 161.0
+ },
+ "2026-01-26": {
+  "Oracle": 159.5
+ },
+ "2026-01-27": {
+  "Oracle": 159.499
+ },
+ "2026-01-28": {
+  "Oracle": 159.499
+ },
+ "2026-01-29": {
+  "Oracle": 159.0
+ },
+ "2026-01-30": {
+  "Oracle": 155.749
+ },
+ "2026-02-02": {
+  "Oracle": 129.499
+ },
+ "2026-02-03": {
+  "Oracle": 130.5
+ },
+ "2026-02-04": {
+  "Oracle": 142.5
+ },
+ "2026-02-05": {
+  "Oracle": 148.499
+ },
+ "2026-02-06": {
+  "Oracle": 152.998
+ },
+ "2026-02-09": {
+  "Oracle": 150.499
+ },
+ "2026-02-10": {
+  "Oracle": 150.248
+ },
+ "2026-02-11": {
+  "Oracle": 152.5
+ },
+ "2026-02-12": {
+  "Oracle": 156.0
+ },
+ "2026-02-13": {
+  "Oracle": 158.499
+ },
+ "2026-02-16": {
+  "Oracle": 158.499
+ },
+ "2026-02-17": {
+  "Oracle": 159.998
+ },
+ "2026-02-18": {
+  "Oracle": 157.998
+ },
+ "2026-02-19": {
+  "Oracle": 157.249
+ },
+ "2026-02-20": {
+  "Oracle": 157.249
+ },
+ "2026-02-23": {
+  "Oracle": 162.498
+ },
+ "2026-02-24": {
+  "Oracle": 162.998
+ },
+ "2026-02-25": {
+  "Oracle": 160.998
+ },
+ "2026-02-26": {
+  "Oracle": 161.998
+ },
+ "2026-02-27": {
+  "Oracle": 164.499
+ },
+ "2026-03-02": {
+  "Oracle": 167.0
+ },
+ "2026-03-03": {
+  "Oracle": 166.5
+ },
+ "2026-03-04": {
+  "Oracle": 160.499
+ },
+ "2026-03-05": {
+  "Oracle": 161.0
+ },
+ "2026-03-06": {
+  "Oracle": 166.998
+ },
+ "2026-03-09": {
+  "Oracle": 161.0
+ },
+ "2026-03-10": {
+  "Oracle": 161.0
+ },
+ "2026-03-11": {
+  "Oracle": 153.499
+ },
+ "2026-03-12": {
+  "Oracle": 156.499
+ },
+ "2026-03-13": {
+  "Oracle": 159.499
+ },
+ "2026-03-16": {
+  "Oracle": 160.5
+ },
+ "2026-03-17": {
+  "Oracle": 161.5
+ },
+ "2026-03-18": {
+  "Oracle": 165.5
+ },
+ "2026-03-19": {
+  "Oracle": 171.0
+ },
+ "2026-03-20": {
+  "Oracle": 185.0
+ },
+ "2026-03-23": {
+  "Oracle": 184.5
+ },
+ "2026-03-24": {
+  "Oracle": 186.0
+ },
+ "2026-03-25": {
+  "Oracle": 185.499
+ },
+ "2026-03-26": {
+  "Oracle": 189.5
+ },
+ "2026-03-27": {
+  "Oracle": 199.5
+ },
+ "2026-03-30": {
+  "Oracle": 198.0
+ },
+ "2026-03-31": {
+  "Oracle": 196.499
+ },
+ "2026-04-01": {
+  "Oracle": 183.5
+ },
+ "2026-04-02": {
+  "Oracle": 183.25
+ },
+ "2026-04-07": {
+  "Oracle": 180.499
+ },
+ "2026-04-08": {
+  "Oracle": 171.0
+ },
+ "2026-04-09": {
+  "Oracle": 177.499
+ },
+ "2026-04-10": {
+  "Oracle": 178.5
+ },
+ "2026-04-13": {
+  "Oracle": 178.499
+ },
+ "2026-04-14": {
+  "Oracle": 165.998
+ },
+ "2026-04-15": {
+  "Oracle": 165.499
+ },
+ "2026-04-16": {
+  "Oracle": 164.497
+ },
+ "2026-04-17": {
+  "Oracle": 160.499
+ },
+ "2026-04-20": {
+  "Oracle": 163.0
+ },
+ "2026-04-21": {
+  "Oracle": 162.998
+ },
+ "2026-04-22": {
+  "Oracle": 165.0
+ },
+ "2026-04-23": {
+  "Oracle": 168.5
+ },
+ "2026-04-24": {
+  "Oracle": 170.499
+ },
+ "2026-04-27": {
+  "Oracle": 170.499
+ },
+ "2026-04-28": {
+  "Oracle": 175.0
+ },
+ "2026-04-29": {
+  "Oracle": 177.499
+ },
+ "2026-04-30": {
+  "Oracle": 179.0
+ },
+ "2026-05-01": {
+  "Oracle": 175.5
+ },
+ "2026-05-05": {
+  "Oracle": 174.0
+ },
+ "2026-05-06": {
+  "Oracle": 170.0
+ },
+ "2026-05-07": {
+  "Oracle": 169.0
+ },
+ "2026-05-08": {
+  "Oracle": 170.0
+ },
+ "2026-05-11": {
+  "Oracle": 169.499
+ },
+ "2026-05-12": {
+  "Oracle": 171.499
+ },
+ "2026-05-13": {
+  "Oracle": 170.0
+ },
+ "2026-05-14": {
+  "Oracle": 165.499
+ },
+ "2026-05-15": {
+  "Oracle": 167.0
+ },
+ "2026-05-18": {
+  "Oracle": 167.5
+ },
+ "2026-05-19": {
+  "Oracle": 169.5
+ },
+ "2026-05-20": {
+  "Oracle": 170.0
+ },
+ "2026-05-21": {
+  "Oracle": 168.0
+ },
+ "2026-05-22": {
+  "Oracle": 165.0
+ },
+ "2026-05-26": {
+  "Oracle": 164.0
+ },
+ "2026-05-27": {
+  "Oracle": 163.0
+ },
+ "2026-05-28": {
+  "Oracle": 164.0
+ },
+ "2026-05-29": {
+  "Oracle": 159.5
+ },
+ "2026-06-01": {
+  "Oracle": 157.0
+ },
+ "2026-06-02": {
+  "Oracle": 152.0
+ },
+ "2026-06-03": {
+  "Oracle": 156.499
+ },
+ "2026-06-04": {
+  "Oracle": 155.499
+ },
+ "2026-06-05": {
+  "Oracle": 157.5
+ },
+ "2026-06-08": {
+  "Oracle": 158.499
+ },
+ "2026-06-09": {
+  "Oracle": 161.5
+ },
+ "2026-06-10": {
+  "Alphabet": 51.23
+ },
+ "2026-06-15": {
+  "Alphabet": 50.0,
+  "Broadcom": 53.5,
+  "CoreWeave": 495.0,
+  "Meta": 68.05,
+  "Oracle": 155.0
+ },
+ "2026-06-16": {
+  "Alphabet": 52.57,
+  "Broadcom": 56.0,
+  "CoreWeave": 486.0,
+  "Meta": 71.0,
+  "Oracle": 155.0
+ },
+ "2026-06-17": {
+  "Broadcom": 56.0,
+  "CoreWeave": 483.0,
+  "Meta": 71.0,
+  "Oracle": 161.0
+ },
+ "2026-06-18": {
+  "Alphabet": 52.5,
+  "CoreWeave": 484.0,
+  "Meta": 71.0,
+  "Oracle": 157.0
+ },
+ "2026-06-22": {
+  "CoreWeave": 470.0,
+  "Meta": 70.5,
+  "Oracle": 161.0
+ },
+ "2026-06-23": {
+  "Alphabet": 55.1,
+  "Broadcom": 58.1,
+  "CoreWeave": 520.0,
+  "Meta": 70.12,
+  "Oracle": 149.53
+ },
+ "2026-06-24": {
+  "Broadcom": 58.0,
+  "CoreWeave": 530.0,
+  "Meta": 71.0,
+  "Nvidia": 45.0,
+  "Oracle": 164.0
+ },
+ "2026-06-25": {
+  "Alphabet": 54.0,
+  "Broadcom": 61.0,
+  "CoreWeave": 535.0,
+  "Meta": 71.0,
+  "Nvidia": 45.0,
+  "Oracle": 166.0
+ },
+ "2026-06-26": {
+  "Alphabet": 55.5,
+  "Broadcom": 65.0,
+  "CoreWeave": 570.0,
+  "Meta": 72.5,
+  "Nvidia": 46.0,
+  "Oracle": 172.0
+ },
+ "2026-06-29": {
+  "Alphabet": 55.36,
+  "Broadcom": 65.3,
+  "Meta": 71.1,
+  "Nvidia": 48.0,
+  "Oracle": 171.5
+ },
+ "2026-06-30": {
+  "Broadcom": 64.0,
+  "CoreWeave": 540.0,
+  "Meta": 72.0,
+  "Oracle": 171.0
+ },
+ "2026-07-01": {
+  "Alphabet": 52.0,
+  "Broadcom": 65.3,
+  "CoreWeave": 590.0,
+  "Meta": 70.5,
+  "Nvidia": 43.5,
+  "Oracle": 171.5
+ },
+ "2026-07-02": {
+  "Broadcom": 65.5,
+  "Oracle": 170.0
+ },
+ "2026-07-06": {
+  "Alphabet": 54.0,
+  "Broadcom": 65.0,
+  "CoreWeave": 585.0,
+  "Meta": 68.5,
+  "Nvidia": 46.5,
+  "Oracle": 167.0
+ },
+ "2026-07-07": {
+  "Alphabet": 56.0,
+  "Broadcom": 69.0,
+  "CoreWeave": 615.0,
+  "Nvidia": 49.0,
+  "Oracle": 174.5
+ },
+ "2026-07-08": {
+  "Alphabet": 56.0,
+  "Broadcom": 71.0,
+  "CoreWeave": 602.0,
+  "Meta": 72.0,
+  "Nvidia": 50.0,
+  "Oracle": 176.0
+ },
+ "2026-07-09": {
+  "Alphabet": 57.0,
+  "Broadcom": 72.0,
+  "CoreWeave": 594.01,
+  "Meta": 75.5,
+  "Nvidia": 52.0,
+  "Oracle": 179.0
+ },
+ "2026-07-10": {
+  "Alphabet": 61.0,
+  "Broadcom": 82.0,
+  "Meta": 79.0,
+  "Nvidia": 55.0,
+  "Oracle": 188.0
+ },
+ "2026-07-13": {
+  "Alphabet": 61.0,
+  "Broadcom": 81.5,
+  "CoreWeave": 620.0,
+  "Meta": 79.0,
+  "Nvidia": 57.0,
+  "Oracle": 186.0
+ },
+ "2026-07-14": {
+  "Alphabet": 59.25,
+  "Broadcom": 80.5,
+  "CoreWeave": 637.0,
+  "Meta": 80.0,
+  "Oracle": 188.0
+ },
+ "2026-07-15": {
+  "Alphabet": 59.0,
+  "Broadcom": 79.5,
+  "CoreWeave": 637.3,
+  "Meta": 79.0,
+  "Nvidia": 58.0,
+  "Oracle": 188.0
+ },
+ "2026-07-16": {
+  "Alphabet": 56.2,
+  "Broadcom": 76.5,
+  "CoreWeave": 667.5,
+  "Meta": 76.0,
+  "Nvidia": 55.0,
+  "Oracle": 191.0
+ },
+ "2026-07-17": {
+  "Alphabet": 59.5,
+  "Broadcom": 77.5,
+  "CoreWeave": 714.17,
+  "Meta": 76.5,
+  "Nvidia": 59.5,
+  "Oracle": 200.0
+ },
+ "2026-07-20": {
+  "Alphabet": 57.0,
+  "Broadcom": 77.5,
+  "CoreWeave": 687.2,
+  "Meta": 76.97,
+  "Nvidia": 58.0,
+  "Oracle": 204.0
+ },
+ "2026-07-21": {
+  "Alphabet": 56.5,
+  "Broadcom": 78.0,
+  "CoreWeave": 687.44,
+  "Meta": 80.0,
+  "Nvidia": 58.5,
+  "Oracle": 207.0
+ },
+ "2026-07-22": {
+  "Alphabet": 56.7,
+  "Broadcom": 80.0,
+  "CoreWeave": 707.19,
+  "Meta": 79.0,
+  "Nvidia": 62.0,
+  "Oracle": 205.5
+ },
+ "2026-07-23": {
+  "Alphabet": 63.0,
+  "Broadcom": 86.0,
+  "CoreWeave": 727.29,
+  "Meta": 88.0,
+  "Nvidia": 67.0,
+  "Oracle": 212.9
+ },
+ "2026-07-24": {
+  "Alphabet": 64.0,
+  "Broadcom": 90.0,
+  "CoreWeave": 747.71,
+  "Meta": 95.0,
+  "Nvidia": 67.0,
+  "Oracle": 216.0
+ },
+ "2026-07-27": {
+  "Alphabet": 65.0,
+  "Broadcom": 93.0,
+  "CoreWeave": 814.47,
+  "Meta": 92.5,
+  "Nvidia": 78.0,
+  "Oracle": 211.0
+ },
+ "2026-07-28": {
+  "Alphabet": 66.5,
+  "Broadcom": 98.0,
+  "CoreWeave": 862.2,
+  "Meta": 95.0,
+  "Nvidia": 79.0,
+  "Oracle": 216.0
+ },
+ "2026-07-29": {
+  "Alphabet": 63.0,
+  "Broadcom": 101.91,
+  "CoreWeave": 943.6,
+  "Meta": 102.0,
+  "Nvidia": 78.0,
+  "Oracle": 218.0
+ },
+ "2026-07-30": {
+  "Alphabet": 62.0,
+  "Broadcom": 97.0,
+  "CoreWeave": 835.76,
+  "Meta": 95.5,
+  "Nvidia": 76.0,
+  "Oracle": 207.0
+ },
+ "2026-07-31": {
+  "Alphabet": 58.0,
+  "Broadcom": 94.0,
+  "CoreWeave": 814.39,
+  "Meta": 91.0,
+  "Nvidia": 74.0,
+  "Oracle": 202.0
+ },
+ "2026-08-03": {
+  "Alphabet": 56.5,
+  "Broadcom": 91.5,
+  "CoreWeave": 789.77,
+  "Meta": 87.0,
+  "Nvidia": 70.0,
+  "Oracle": 199.0
+ },
+ "2026-08-04": {
+  "Alphabet": 55.0,
+  "Broadcom": 88.0,
+  "CoreWeave": 704.44,
+  "Meta": 83.0,
+  "Nvidia": 66.5,
+  "Oracle": 190.0
+ },
+ "2026-08-05": {
+  "Alphabet": 57.0,
+  "Broadcom": 92.0,
+  "CoreWeave": 761.39,
+  "Meta": 86.0,
+  "Nvidia": 72.0,
+  "Oracle": 196.0
+ },
+ "2026-08-06": {
+  "Alphabet": 55.5,
+  "Broadcom": 92.5,
+  "CoreWeave": 772.8,
+  "Meta": 85.04,
+  "Nvidia": 71.0,
+  "Oracle": 196.0
+ },
+ "2026-08-07": {
+  "Alphabet": 53.0,
+  "Broadcom": 103.05,
+  "Nvidia": 73.0,
+  "Oracle": 194.0
+ },
+ "2026-08-10": {
+  "Alphabet": 53.25,
+  "Broadcom": 95.0,
+  "Meta": 86.0,
+  "Nvidia": 73.0,
+  "Oracle": 202.0
+ },
+ "2026-08-11": {
+  "Alphabet": 53.5,
+  "CoreWeave": 745.07,
+  "Nvidia": 74.13,
+  "Oracle": 200.0
+ },
+ "2026-08-12": {
+  "Alphabet": 51.5,
+  "Broadcom": 94.05,
+  "CoreWeave": 697.09,
+  "Meta": 83.0,
+  "Nvidia": 74.0,
+  "Oracle": 197.0
+ },
+ "2026-08-13": {
+  "Alphabet": 51.0,
+  "Broadcom": 94.0,
+  "CoreWeave": 681.48,
+  "Meta": 82.0,
+  "Nvidia": 73.0,
+  "Oracle": 197.0
+ },
+ "2026-08-14": {
+  "Alphabet": 52.0,
+  "Broadcom": 100.0,
+  "CoreWeave": 704.8,
+  "Meta": 81.0,
+  "Nvidia": 78.5,
+  "Oracle": 200.0
+ },
+ "2026-08-17": {
+  "Alphabet": 54.0,
+  "Broadcom": 105.5,
+  "CoreWeave": 725.14,
+  "Meta": 86.0,
+  "Nvidia": 80.0,
+  "Oracle": 203.0
+ },
+ "2026-08-18": {
+  "Alphabet": 57.0,
+  "Broadcom": 107.0,
+  "CoreWeave": 770.17,
+  "Meta": 89.5,
+  "Nvidia": 85.0,
+  "Oracle": 211.0
+ },
+ "2026-08-19": {
+  "Alphabet": 56.0,
+  "Broadcom": 112.0,
+  "CoreWeave": 774.34,
+  "Meta": 91.5,
+  "Nvidia": 83.5,
+  "Oracle": 211.0
+ },
+ "2026-08-20": {
+  "Alphabet": 56.0,
+  "Broadcom": 123.0,
+  "CoreWeave": 799.49,
+  "Meta": 93.0,
+  "Nvidia": 86.0,
+  "Oracle": 216.0
+ },
+ "2026-08-21": {
+  "Broadcom": 124.0,
+  "CoreWeave": 778.79,
+  "Meta": 94.0,
+  "Nvidia": 86.0,
+  "Oracle": 220.0
+ },
+ "2026-08-24": {
+  "Alphabet": 62.5,
+  "Broadcom": 124.0,
+  "CoreWeave": 813.35,
+  "Meta": 97.0,
+  "Nvidia": 88.0,
+  "Oracle": 222.0
+ },
+ "2026-08-25": {
+  "Alphabet": 64.0,
+  "Broadcom": 134.0,
+  "CoreWeave": 779.58,
+  "Meta": 96.0,
+  "Nvidia": 87.0,
+  "Oracle": 216.0
+ },
+ "2026-08-26": {
+  "Alphabet": 58.0,
+  "Broadcom": 125.5,
+  "CoreWeave": 805.48,
+  "Meta": 92.5,
+  "Nvidia": 82.0,
+  "Oracle": 209.0
+ },
+ "2026-08-27": {
+  "Alphabet": 61.0,
+  "Broadcom": 124.0,
+  "CoreWeave": 771.21,
+  "Meta": 92.0,
+  "Nvidia": 82.5,
+  "Oracle": 202.0
+ },
+ "2026-08-28": {
+  "Alphabet": 59.0,
+  "Broadcom": 125.0,
+  "CoreWeave": 792.41,
+  "Nvidia": 81.0
+ },
+ "2026-08-31": {
+  "Alphabet": 61.5,
+  "Broadcom": 125.5,
+  "CoreWeave": 789.35,
+  "Meta": 92.5,
+  "Nvidia": 82.5
+ },
+ "2026-09-01": {
+  "Alphabet": 61.0,
+  "CoreWeave": 823.8,
+  "Meta": 93.5,
+  "Nvidia": 84.0,
+  "Oracle": 210.0
+ },
+ "2026-09-02": {
+  "Alphabet": 61.0,
+  "Broadcom": 126.0,
+  "Meta": 93.0,
+  "Nvidia": 83.0,
+  "Oracle": 210.0
+ },
+ "2026-09-03": {
+  "Alphabet": 60.0,
+  "Broadcom": 124.0,
+  "CoreWeave": 806.93,
+  "Meta": 92.0,
+  "Nvidia": 84.0,
+  "Oracle": 208.0
+ },
+ "2026-09-04": {
+  "Alphabet": 59.5,
+  "Broadcom": 118.0,
+  "CoreWeave": 806.91,
+  "Meta": 90.0,
+  "Nvidia": 81.0,
+  "Oracle": 200.0
+ },
+ "2026-09-08": {
+  "Alphabet": 61.0,
+  "Broadcom": 118.9,
+  "CoreWeave": 748.66,
+  "Nvidia": 81.5,
+  "Oracle": 194.5
+ },
+ "2026-09-09": {
+  "Alphabet": 60.0,
+  "Broadcom": 111.0,
+  "CoreWeave": 752.96,
+  "Meta": 90.0,
+  "Nvidia": 79.0,
+  "Oracle": 192.0
+ },
+ "2026-09-10": {
+  "Alphabet": 63.0,
+  "Broadcom": 112.0,
+  "Meta": 87.0,
+  "Nvidia": 80.0,
+  "Oracle": 183.0
+ },
+ "2026-09-11": {
+  "Alphabet": 62.0,
+  "Broadcom": 108.1,
+  "Meta": 82.2,
+  "Nvidia": 76.0,
+  "Oracle": 189.0
+ },
+ "2026-09-14": {
+  "Alphabet": 63.5,
+  "Broadcom": 110.0,
+  "CoreWeave": 810.23,
+  "Meta": 85.0,
+  "Nvidia": 78.0,
+  "Oracle": 194.0
+ },
+ "2026-09-15": {
+  "Alphabet": 65.0,
+  "Broadcom": 105.5,
+  "CoreWeave": 793.26,
+  "Meta": 84.5,
+  "Nvidia": 77.0,
+  "Oracle": 194.0
+ },
+ "2026-09-16": {
+  "Alphabet": 65.0,
+  "Broadcom": 101.5,
+  "CoreWeave": 767.87,
+  "Meta": 82.0,
+  "Nvidia": 76.0,
+  "Oracle": 192.0
+ },
+ "2026-09-17": {
+  "Alphabet": 62.5,
+  "Broadcom": 101.0,
+  "CoreWeave": 793.84,
+  "Meta": 83.0,
+  "Nvidia": 75.0,
+  "Oracle": 188.0
+ },
+ "2026-09-18": {
+  "Alphabet": 64.0,
+  "Broadcom": 104.0,
+  "CoreWeave": 810.86,
+  "Meta": 86.0,
+  "Nvidia": 76.0,
+  "Oracle": 192.0
+ },
+ "2026-09-21": {
+  "Alphabet": 68.0,
+  "CoreWeave": 840.92,
+  "Meta": 91.0,
+  "Nvidia": 81.0,
+  "Oracle": 208.0
+ },
+ "2026-09-22": {
+  "Alphabet": 72.0,
+  "Broadcom": 115.5,
+  "CoreWeave": 828.16,
+  "Meta": 91.0,
+  "Nvidia": 82.5,
+  "Oracle": 215.0
+ },
+ "2026-09-23": {
+  "Alphabet": 72.5,
+  "Broadcom": 121.0,
+  "CoreWeave": 824.43,
+  "Meta": 94.0,
+  "Nvidia": 85.5,
+  "Oracle": 223.0
+ },
+ "2026-09-24": {
+  "Alphabet": 71.5,
+  "Broadcom": 126.0,
+  "CoreWeave": 842.15,
+  "Meta": 95.5,
+  "Nvidia": 86.0,
+  "Oracle": 227.0
+ },
+ "2026-09-25": {
+  "Alphabet": 72.0,
+  "Broadcom": 127.0,
+  "CoreWeave": 829.85,
+  "Meta": 99.62,
+  "Nvidia": 87.0,
+  "Oracle": 235.0
+ },
+ "2026-09-28": {
+  "Alphabet": 70.0,
+  "Broadcom": 135.0,
+  "CoreWeave": 863.24,
+  "Nvidia": 90.0
+ },
+ "2026-09-29": {
+  "Alphabet": 71.0,
+  "Broadcom": 130.0,
+  "CoreWeave": 860.5,
+  "Meta": 100.0,
+  "Nvidia": 86.0,
+  "Oracle": 238.0
+ },
+ "2026-09-30": {
+  "Alphabet": 72.0,
+  "Broadcom": 126.3,
+  "CoreWeave": 851.73,
+  "Meta": 99.0,
+  "Nvidia": 86.0,
+  "Oracle": 239.0
+ },
+ "2026-10-01": {
+  "Alphabet": 74.5,
+  "Broadcom": 130.0,
+  "CoreWeave": 860.46,
+  "Meta": 102.0,
+  "Nvidia": 86.0,
+  "Oracle": 249.77
+ },
+ "2026-10-02": {
+  "Alphabet": 71.02,
+  "Broadcom": 132.0,
+  "CoreWeave": 864.22,
+  "Meta": 99.01,
+  "Nvidia": 84.5,
+  "Oracle": 223.0
+ },
+ "2026-10-05": {
+  "Broadcom": 130.5,
+  "CoreWeave": 852.1,
+  "Meta": 97.0,
+  "Nvidia": 83.0,
+  "Oracle": 246.5
+ },
+ "2026-10-06": {
+  "Alphabet": 70.0,
+  "Broadcom": 128.5,
+  "CoreWeave": 835.14,
+  "Meta": 97.0,
+  "Nvidia": 79.0,
+  "Oracle": 243.0
+ },
+ "2026-10-07": {
+  "Alphabet": 71.5,
+  "Broadcom": 142.7,
+  "CoreWeave": 852.09,
+  "Meta": 99.0,
+  "Nvidia": 86.0,
+  "Oracle": 250.0
+ },
+ "2026-10-08": {
+  "Alphabet": 73.0,
+  "Broadcom": 136.0,
+  "CoreWeave": 919.06,
+  "Meta": 101.0,
+  "Nvidia": 87.5,
+  "Oracle": 266.0
+ },
+ "2026-10-09": {
+  "Broadcom": 135.0,
+  "CoreWeave": 913.53,
+  "Nvidia": 85.0,
+  "Oracle": 256.0
+ },
+ "2026-10-12": {
+  "Broadcom": 133.27,
+  "Meta": 97.18
+ },
+ "2026-10-13": {
+  "Alphabet": 74.0,
+  "Broadcom": 137.0,
+  "CoreWeave": 969.86,
+  "Meta": 102.75,
+  "Nvidia": 89.0,
+  "Oracle": 264.0
+ },
+ "2026-10-14": {
+  "Alphabet": 74.5,
+  "Broadcom": 145.0,
+  "Meta": 106.0,
+  "Nvidia": 92.0,
+  "Oracle": 285.0
+ },
+ "2026-10-15": {
+  "Alphabet": 75.5,
+  "Broadcom": 140.0,
+  "CoreWeave": 974.87,
+  "Meta": 102.0,
+  "Nvidia": 94.0,
+  "Oracle": 281.8
+ },
+ "2026-10-16": {
+  "Alphabet": 76.0,
+  "Broadcom": 145.0,
+  "Meta": 103.0,
+  "Nvidia": 96.5,
+  "Oracle": 300.0
+ },
+ "2026-10-19": {
+  "Alphabet": 77.0,
+  "Broadcom": 156.0,
+  "Meta": 112.0,
+  "Nvidia": 91.0,
+  "Oracle": 322.0
+ },
+ "2026-10-20": {
+  "Alphabet": 81.0,
+  "Broadcom": 159.0,
+  "Meta": 112.0,
+  "Nvidia": 110.0,
+  "Oracle": 308.45
+ },
+ "2026-10-21": {
+  "Alphabet": 68.5,
+  "Broadcom": 141.68,
+  "Meta": 110.0,
+  "Nvidia": 109.95,
+  "Oracle": 310.0
+ },
+ "2026-10-22": {
+  "Alphabet": 82.0,
+  "Broadcom": 164.0,
+  "Meta": 117.0,
+  "Nvidia": 119.0,
+  "Oracle": 310.0
+ },
+ "2026-10-23": {
+  "Alphabet": 85.5,
+  "Broadcom": 172.0,
+  "Meta": 125.0,
+  "Nvidia": 127.5,
+  "Oracle": 315.0
+ },
+ "2026-10-26": {
+  "Alphabet": 82.0,
+  "Broadcom": 170.0,
+  "Meta": 119.0,
+  "Nvidia": 126.0,
+  "Oracle": 303.0
+ },
+ "2026-10-27": {
+  "Alphabet": 80.0,
+  "Broadcom": 174.0,
+  "Meta": 117.0,
+  "Nvidia": 125.0,
+  "Oracle": 295.0
+ },
+ "2026-10-28": {
+  "Alphabet": 83.0,
+  "Broadcom": 140.0,
+  "CoreWeave": 970.77,
+  "Meta": 113.0,
+  "Nvidia": 124.0,
+  "Oracle": 275.0
+ },
+ "2026-10-29": {
+  "Alphabet": 84.0,
+  "Broadcom": 176.0,
+  "Meta": 120.0,
+  "Nvidia": 126.0,
+  "Oracle": 281.0
+ },
+ "2026-10-30": {
+  "Alphabet": 90.0,
+  "Broadcom": 193.0,
+  "Meta": 122.5,
+  "Nvidia": 147.0,
+  "Oracle": 295.0
+ },
+ "2026-11-02": {
+  "Alphabet": 90.1,
+  "Broadcom": 200.0,
+  "Meta": 123.1,
+  "Nvidia": 145.0,
+  "Oracle": 303.0
+ },
+ "2026-11-03": {
+  "Alphabet": 90.0,
+  "Broadcom": 195.0,
+  "Meta": 117.0,
+  "Nvidia": 142.0,
+  "Oracle": 293.0
+ },
+ "2026-11-04": {
+  "Alphabet": 89.0,
+  "Broadcom": 185.0,
+  "Meta": 110.5,
+  "Nvidia": 135.0,
+  "Oracle": 290.0
+ },
+ "2026-11-05": {
+  "Alphabet": 92.0,
+  "Broadcom": 193.0,
+  "Meta": 115.03,
+  "Nvidia": 142.0,
+  "Oracle": 303.0
+ },
+ "2026-11-06": {
+  "Alphabet": 90.0,
+  "Broadcom": 198.0,
+  "Meta": 111.0,
+  "Nvidia": 138.0,
+  "Oracle": 310.0
+ },
+ "2026-11-09": {
+  "Alphabet": 88.0,
   "Broadcom": 165.0,
+  "Meta": 107.0,
+  "Nvidia": 136.5,
+  "Oracle": 301.5
+ },
+ "2026-11-10": {
+  "Alphabet": 88.0,
+  "Broadcom": 189.0,
+  "Meta": 109.0,
+  "Nvidia": 141.0,
+  "Oracle": 302.0
+ },
+ "2026-11-12": {
+  "Alphabet": 85.5,
+  "Broadcom": 184.0,
+  "Meta": 105.0,
+  "Nvidia": 126.82,
+  "Oracle": 295.0
+ },
+ "2026-11-13": {
+  "Alphabet": 87.0,
+  "Broadcom": 182.3,
+  "Meta": 105.0,
+  "Nvidia": 135.0,
+  "Oracle": 305.0
+ },
+ "2026-11-16": {
+  "Alphabet": 87.0,
+  "Broadcom": 180.0,
+  "Meta": 112.5,
+  "Nvidia": 125.5,
+  "Oracle": 312.0
+ },
+ "2026-11-17": {
+  "Alphabet": 88.5,
+  "Broadcom": 184.0,
+  "Meta": 110.0,
+  "Nvidia": 121.0,
+  "Oracle": 318.0
+ },
+ "2026-11-18": {
+  "Alphabet": 91.0,
+  "Broadcom": 180.0,
+  "Nvidia": 122.0,
+  "Oracle": 320.0
+ },
+ "2026-11-19": {
+  "Alphabet": 91.5,
+  "Broadcom": 180.0,
+  "Meta": 112.0,
+  "Nvidia": 122.0,
+  "Oracle": 318.0
+ },
+ "2026-11-20": {
+  "Alphabet": 91.13,
+  "Broadcom": 190.0,
+  "Meta": 120.0,
+  "Nvidia": 127.0,
+  "Oracle": 335.0
+ },
+ "2026-11-23": {
+  "Alphabet": 93.0,
+  "Broadcom": 189.0,
+  "Meta": 114.5,
+  "Nvidia": 138.0,
+  "Oracle": 340.0
+ },
+ "2026-11-24": {
+  "Alphabet": 94.0,
+  "Broadcom": 192.0,
+  "Meta": 121.0,
+  "Nvidia": 145.0,
+  "Oracle": 370.0
+ },
+ "2026-11-25": {
+  "Alphabet": 97.0,
+  "Broadcom": 192.0,
+  "Meta": 124.0,
+  "Nvidia": 146.0,
+  "Oracle": 375.0
+ },
+ "2026-11-27": {
+  "Alphabet": 94.0,
+  "Broadcom": 188.0
+ },
+ "2026-11-30": {
+  "Alphabet": 91.0,
+  "Broadcom": 184.0,
+  "Meta": 114.0,
+  "Nvidia": 136.0,
+  "Oracle": 361.0
+ },
+ "2026-12-01": {
+  "Alphabet": 96.0,
+  "Broadcom": 178.3,
+  "Meta": 111.0,
+  "Nvidia": 129.0,
+  "Oracle": 357.0
+ },
+ "2026-12-02": {
+  "Alphabet": 90.6,
+  "Broadcom": 175.24,
+  "Meta": 114.3,
+  "Nvidia": 127.16
+ },
+ "2026-12-03": {
+  "Alphabet": 90.0,
+  "Broadcom": 176.0,
+  "Meta": 115.0,
   "Nvidia": 128.0,
+  "Oracle": 370.85
+ },
+ "2026-12-04": {
+  "Alphabet": 92.5,
+  "Broadcom": 182.0,
+  "Meta": 117.0,
+  "Nvidia": 137.0,
+  "Oracle": 395.0
+ },
+ "2026-12-07": {
+  "Alphabet": 70.0,
+  "Broadcom": 182.0,
+  "Meta": 120.0,
+  "Oracle": 418.0
+ },
+ "2026-12-08": {
+  "Alphabet": 92.0,
+  "Broadcom": 180.0,
+  "Meta": 115.0,
+  "Nvidia": 142.0,
+  "Oracle": 309.87
+ },
+ "2026-12-09": {
+  "Alphabet": 96.29,
+  "Broadcom": 176.0,
+  "Meta": 113.0,
+  "Nvidia": 137.0,
+  "Oracle": 395.0
+ },
+ "2026-12-10": {
+  "Alphabet": 92.0,
+  "Broadcom": 174.0,
+  "Meta": 112.0,
+  "Nvidia": 139.0,
+  "Oracle": 398.0
+ },
+ "2026-12-11": {
+  "Alphabet": 93.0,
+  "Broadcom": 170.0,
+  "Meta": 114.0,
+  "Nvidia": 138.0,
+  "Oracle": 388.0
+ },
+ "2026-12-14": {
+  "Alphabet": 88.0,
+  "Broadcom": 168.0,
+  "Meta": 112.0,
+  "Nvidia": 137.0,
+  "Oracle": 383.0
+ },
+ "2026-12-15": {
+  "Alphabet": 91.5,
+  "Broadcom": 164.38,
+  "Meta": 110.0,
+  "Nvidia": 133.0,
+  "Oracle": 375.0
+ },
+ "2026-12-16": {
+  "Alphabet": 105.56,
+  "Broadcom": 165.0,
+  "Meta": 113.0,
+  "Nvidia": 133.0,
+  "Oracle": 383.0
+ },
+ "2026-12-17": {
+  "Alphabet": 88.0,
+  "Broadcom": 165.0,
+  "Meta": 107.0,
+  "Nvidia": 135.0,
+  "Oracle": 363.0
+ },
+ "2026-12-18": {
+  "Alphabet": 86.0,
+  "Broadcom": 161.5,
+  "Meta": 108.42,
+  "Nvidia": 130.0,
+  "Oracle": 352.0
+ },
+ "2026-12-21": {
+  "Alphabet": 82.1,
+  "Broadcom": 165.0,
+  "CoreWeave": 970.8,
   "Meta": 102.2,
-  "Alphabet": 82.1
+  "Nvidia": 128.0,
+  "Oracle": 342.0,
+  "SoftBank Group": 550.0
  }
 }
