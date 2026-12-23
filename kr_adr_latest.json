@@ -1,25 +1,25 @@
 {
- "updated_at": "2026-12-22T14:13:29.275796+00:00",
+ "updated_at": "2026-12-23T00:05:40.922131+00:00",
  "markets": {
   "KOSPI": {
-   "date": "2026-12-22",
-   "up": 418,
-   "down": 351,
+   "date": "2026-12-23",
+   "up": 436,
+   "down": 247,
    "stocks": 830,
-   "adr_20d": 138.2,
-   "breadth_days": 60,
-   "index": 5173.41,
-   "index_date": "2026-12-22"
+   "adr_20d": 149.1,
+   "breadth_days": 61,
+   "index": 5236.99,
+   "index_date": "2026-12-23"
   },
   "KOSDAQ": {
-   "date": "2026-12-22",
-   "up": 644,
-   "down": 1035,
-   "stocks": 1837,
-   "adr_20d": 144.8,
-   "breadth_days": 60,
-   "index": 744.27,
-   "index_date": "2026-12-22"
+   "date": "2026-12-23",
+   "up": 646,
+   "down": 828,
+   "stocks": 1838,
+   "adr_20d": 151.1,
+   "breadth_days": 61,
+   "index": 743.23,
+   "index_date": "2026-12-23"
   }
  },
  "chart_file": "kr_adr_chart.png"

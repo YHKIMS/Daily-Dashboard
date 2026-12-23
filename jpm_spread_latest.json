@@ -1,22 +1,22 @@
 {
-  "updated_at": "2026-12-22T14:10:08.038222+00:00",
+  "updated_at": "2026-12-23T00:04:23.535179+00:00",
   "range": {
     "start": "1985-01-01",
     "end": "2026-12-22",
     "points": 419
   },
-  "sp500_ep_pct": 5.79,
+  "sp500_ep_pct": 5.82,
   "sp500_forward_eps": 425.83,
   "eps_source": "factset_weekly",
   "eps_asof": "2026-12-18",
-  "sp500_level": 7349.16,
-  "us_10y_pct": 5.03,
+  "sp500_level": 7318.07,
+  "us_10y_pct": 5.01,
   "us_ig_pct": null,
-  "ep_minus_10y_pp": 0.77,
+  "ep_minus_10y_pp": 0.81,
   "ep_minus_ig_pp": null,
   "stats_10y": {
-    "mean_pp": 1.15,
-    "median_pp": 1.29
+    "mean_pp": 1.17,
+    "median_pp": 1.31
   },
   "stats_ig": {
     "mean_pp": null,
