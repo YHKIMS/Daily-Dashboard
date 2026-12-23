@@ -58,7 +58,7 @@ jobs:
 
       - name: Track GEX DIX
         run: python -u track_gex_dix.py || true
-- name: Track Gamma Levels
+      - name: Track Gamma Levels
         run: python -u track_gamma_levels.py || true
         
       - name: Commit output if changed
