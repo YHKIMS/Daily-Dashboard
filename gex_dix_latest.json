@@ -1,15 +1,15 @@
 {
   "regime_one_line": "오르면 상단이 막히는 장 (롱 감마·매수 약함)",
-  "updated_at": "2026-12-23T01:38:30.468438+00:00",
+  "updated_at": "2026-12-24T02:57:39.288063+00:00",
   "range": {
     "start": "2020-01-02",
-    "end": "2026-12-22"
+    "end": "2026-12-23"
   },
-  "gex_b": 4.51,
-  "gex_median_b": 4.22,
-  "gex_percentile": 53.4,
-  "dix_pct": 44.4,
+  "gex_b": 6.28,
+  "gex_median_b": 4.23,
+  "gex_percentile": 73.8,
+  "dix_pct": 44.8,
   "dix_median_pct": 45.8,
-  "dix_percentile": 32.9,
-  "spx": 7318.07
+  "dix_percentile": 38.1,
+  "spx": 7378.44
 }
