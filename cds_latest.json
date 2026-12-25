@@ -1,13 +1,13 @@
 {
-  "asof": "2026-12-22",
+  "asof": "2026-12-23",
   "cds_bp": {
-    "Broadcom": 170.0,
-    "Alphabet": 82.5,
+    "Meta": 107.0,
     "CoreWeave": 970.8,
     "SoftBank Group": 525.0,
     "Oracle": 342.0,
+    "Broadcom": 170.0,
     "Nvidia": 128.0,
-    "Meta": 102.2
+    "Alphabet": 82.5
   },
   "hy_oas_bp": null,
   "hy_asof": null,
