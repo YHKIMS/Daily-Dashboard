@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T02:55:52.781987+00:00",
+  "updated_at": "2026-12-26T02:38:51.408337+00:00",
   "range": {
     "start": "1985-01-01",
     "end": "2026-12-24",
@@ -7,7 +7,7 @@
   },
   "sp500_ep_pct": 5.73,
   "sp500_forward_eps": 425.83,
-  "eps_source": "manual_anchor",
+  "eps_source": "factset_weekly",
   "eps_asof": "2026-12-18",
   "sp500_level": 7430.93,
   "us_10y_pct": 5.03,
