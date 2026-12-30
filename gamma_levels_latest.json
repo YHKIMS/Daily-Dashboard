@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-29T04:26:58.495685+00:00",
-  "spy": 738.58,
+  "updated_at": "2026-12-30T00:03:31.132788+00:00",
+  "spy": 736.27,
   "spx": 7418.97,
-  "gamma_flip_spx": 6941,
-  "call_wall_spx": 7483,
-  "put_wall_spx": 7403,
-  "total_gex_b": 6.21,
+  "gamma_flip_spx": 7436,
+  "call_wall_spx": 7457,
+  "put_wall_spx": 7356,
+  "total_gex_b": 3.56,
   "note": "SPY options estimate, dealer long calls / short puts assumption"
 }
