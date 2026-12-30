@@ -1,20 +1,20 @@
 {
-  "updated_at": "2026-12-29T15:55:32.553678+00:00",
+  "updated_at": "2026-12-30T15:31:28.525351+00:00",
   "range": {
     "start": "2025-01-01",
-    "end": "2026-12-29"
+    "end": "2026-12-30"
   },
   "font": "Noto Sans CJK JP",
   "chart_file": "kospi_kosdaq_adr.png",
   "markets": {
     "KOSPI": {
-      "index_date": "2026-12-29",
-      "index": 5238.44,
-      "adr_date": "2026-12-29",
-      "adr_20d": 112.61,
+      "index_date": "2026-12-30",
+      "index": 5177.8,
+      "adr_date": "2026-12-30",
+      "adr_20d": 115.19,
       "status": "중립권",
-      "adr_percentile": 82.1,
-      "adr_median": 92.45,
+      "adr_percentile": 85.2,
+      "adr_median": 92.47,
       "adr_high": {
         "date": "2025-05-12",
         "value": 155.63
@@ -25,13 +25,13 @@
       }
     },
     "KOSDAQ": {
-      "index_date": "2026-12-29",
-      "index": 761.8,
-      "adr_date": "2026-12-29",
-      "adr_20d": 106.27,
+      "index_date": "2026-12-30",
+      "index": 779.11,
+      "adr_date": "2026-12-30",
+      "adr_20d": 110.33,
       "status": "중립권",
-      "adr_percentile": 84.5,
-      "adr_median": 88.5,
+      "adr_percentile": 90.7,
+      "adr_median": 88.54,
       "adr_high": {
         "date": "2026-08-28",
         "value": 135.96
