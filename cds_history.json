@@ -1324,5 +1324,17 @@
   "Nvidia": 128.0,
   "Oracle": 342.0,
   "SoftBank Group": 525.0
+ },
+ "2026-12-29": {
+  "Nvidia": 129.0
+ },
+ "2026-12-30": {
+  "Alphabet": 82.0,
+  "Broadcom": 170.0,
+  "CoreWeave": 970.8,
+  "Meta": 107.0,
+  "Nvidia": 129.0,
+  "Oracle": 342.0,
+  "SoftBank Group": 510.0
  }
 }
