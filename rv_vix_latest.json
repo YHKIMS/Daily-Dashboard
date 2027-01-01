@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-31T03:04:50.525630+00:00",
+  "updated_at": "2027-01-01T03:14:13.658527+00:00",
   "range": {
     "start": "1990-01-02",
-    "end": "2026-12-30",
-    "points": 9317
+    "end": "2026-12-31",
+    "points": 9318
   },
   "rv_window_days": 21,
-  "vix": 16.82,
+  "vix": 17.69,
   "realized_vol_pct": 20.07,
-  "gap_vix_minus_rv_pp": -3.25,
+  "gap_vix_minus_rv_pp": -2.38,
   "gap_median_pp": 4.37,
   "gap_mean_pp": 4.02,
-  "gap_percentile": 5.3,
+  "gap_percentile": 6.4,
   "sources": {
     "VIX": "yahoo_vix_daily",
     "SP500": "yahoo_gspc_daily"
