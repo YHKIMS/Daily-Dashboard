@@ -1,17 +1,17 @@
 {
-  "updated_at": "2027-01-01T03:14:17.293356+00:00",
+  "updated_at": "2027-01-02T02:56:50.817599+00:00",
   "range": {
     "start": "2008-09-01",
-    "end": "2026-12-01",
-    "points": 219
+    "end": "2027-01-01",
+    "points": 220
   },
-  "erp_pct": 4.62,
-  "erp_prev_pct": 4.41,
-  "erp_change_pp": 0.21,
-  "erp_median_pct": 5.03,
-  "expected_return_pct": 8.93,
-  "us_10y_pct": 4.96,
-  "sp500_level": 7345.0,
+  "erp_pct": 4.68,
+  "erp_prev_pct": 4.62,
+  "erp_change_pp": 0.06,
+  "erp_median_pct": 5.01,
+  "expected_return_pct": 9.03,
+  "us_10y_pct": 5.21,
+  "sp500_level": 7266.0,
   "source": "Damodaran implied ERP by month (NYU Stern)",
   "chart_file": "erp_chart.png"
 }
